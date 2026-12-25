@@ -5,7 +5,7 @@
     "category": "Tshirt",
     "price": 1099,
     "originalPrice": 1499,
-    "image": "http://localhost:5000/uploads/3e1dfad508925edbe7ae8102a2223d08",
+    "image": "https://images.unsplash.com/photo-1622519407650-3df9883f76a5?w=600&q=80",
     "description": "It is a Surti Tshirt",
     "badge": "Bestseller",
     "inStock": true,
@@ -16,7 +16,12 @@
     "reviewList": [],
     "createdAt": "2026-06-15T06:48:28.366Z",
     "imageUrl": "http://localhost:5000/uploads/3e1dfad508925edbe7ae8102a2223d08",
-    "updatedAt": "2026-06-15T06:49:05.078Z"
+    "updatedAt": "2026-12-24T07:14:02.902Z",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ]
   },
   {
     "id": "prod-1773651571426",
@@ -24,7 +29,7 @@
     "category": "Track Pants",
     "price": 1599,
     "originalPrice": "",
-    "image": "http://localhost:5000/uploads/1773651571424-810981194.png",
+    "image": "https://images.unsplash.com/photo-1506629082955-511b1aa562c8?w=600&q=80",
     "description": "",
     "badge": "",
     "inStock": true,
@@ -41,7 +46,7 @@
     "category": "Formal Pants",
     "price": 3999,
     "originalPrice": "",
-    "image": "http://localhost:5000/uploads/1775549080546-697437559.png",
+    "image": "https://images.unsplash.com/photo-1617137968427-85924c800a22?w=600&q=80",
     "description": "Its a formal pant ",
     "badge": "Bestseller",
     "inStock": true,
@@ -58,7 +63,7 @@
     "category": "Formal Pants",
     "price": 2435,
     "originalPrice": 3299,
-    "image": "http://localhost:5000/uploads/1773819545935-509583408.png",
+    "image": "https://images.unsplash.com/photo-1621072156002-e2fccdc0b176?w=600&q=80",
     "description": "aaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     "badge": "New",
     "inStock": true,
@@ -140,7 +145,21 @@
     "badge": "Bestseller",
     "inStock": true,
     "rating": 4.9,
-    "reviews": 312
+    "reviews": 312,
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL",
+      "XXXL"
+    ],
+    "sizePrices": {
+      "XL": 999,
+      "XXL": 1099,
+      "XXXL": 1199
+    },
+    "updatedAt": "2026-12-24T08:55:28.783Z"
   },
   {
     "id": "ts-002",
@@ -196,7 +215,7 @@
     "category": "Shirt",
     "price": 1599,
     "originalPrice": 2200,
-    "image": "http://localhost:5000/uploads/1775721428843-796128728.png",
+    "image": "https://images.unsplash.com/photo-1627686011747-74adda3d2343?w=600&q=80",
     "description": "Breathable pure linen shirt perfect for summer. Relaxed fit with a camp collar.",
     "badge": "Summer Pick",
     "inStock": true,
@@ -204,7 +223,13 @@
     "reviews": 189,
     "noOffers": false,
     "applicableCoupon": "",
-    "updatedAt": "2026-04-09T07:57:08.849Z"
+    "updatedAt": "2026-12-24T07:14:03.047Z",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ]
   },
   {
     "id": "sh-003",
@@ -234,12 +259,32 @@
     "category": "Blazers",
     "price": 7999,
     "originalPrice": 10500,
-    "image": "https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=600&q=80",
+    "image": "/products/black-blazer/03-front.webp",
     "description": "Tailored single-breasted blazer in premium wool blend. Notch lapel with horn buttons.",
     "badge": "Premium",
     "inStock": true,
     "rating": 4.9,
-    "reviews": 78
+    "reviews": 78,
+    "images": [
+      "/products/black-blazer/01-button-detail.webp",
+      "/products/black-blazer/02-back.webp",
+      "/products/black-blazer/03-front.webp",
+      "/products/black-blazer/04-lapel-pocket-square.webp"
+    ],
+    "imageLabels": [
+      "Button & cuff detail",
+      "Back view",
+      "Front view",
+      "Lapel & pocket square"
+    ],
+    "updatedAt": "2026-12-24T09:05:33.774Z",
+    "sizePrices": {
+      "38": 7999,
+      "40": 8299,
+      "42": 8599,
+      "44": 8899,
+      "46": 9199
+    }
   },
   {
     "id": "bl-002",
@@ -247,7 +292,7 @@
     "category": "Blazers",
     "price": 8499,
     "originalPrice": 11000,
-    "image": "http://localhost:5000/uploads/1775720084752-583681018.png",
+    "image": "https://images.unsplash.com/photo-1559582798-678dfc71ccd8?w=600&q=80",
     "description": "Statement camel overcheck blazer with a slim silhouette. Perfect for formal and smart-casual.",
     "badge": "Exclusive",
     "inStock": true,
@@ -255,7 +300,14 @@
     "reviews": 54,
     "noOffers": false,
     "applicableCoupon": "",
-    "updatedAt": "2026-04-09T07:34:44.764Z"
+    "updatedAt": "2026-12-24T09:05:34.151Z",
+    "sizePrices": {
+      "38": 8499,
+      "40": 8799,
+      "42": 9099,
+      "44": 9399,
+      "46": 9699
+    }
   },
   {
     "id": "bl-003",
@@ -268,7 +320,15 @@
     "badge": "New",
     "inStock": true,
     "rating": 4.6,
-    "reviews": 61
+    "reviews": 61,
+    "sizePrices": {
+      "38": 6999,
+      "40": 7299,
+      "42": 7599,
+      "44": 7899,
+      "46": 8199
+    },
+    "updatedAt": "2026-12-24T09:05:34.562Z"
   },
   {
     "id": "ku-002",
@@ -276,7 +336,7 @@
     "category": "Kurta",
     "price": 1999,
     "originalPrice": 2600,
-    "image": "http://localhost:5000/uploads/1775720092518-274470203.png",
+    "image": "https://images.unsplash.com/photo-1793646093875-0d9623e08b8c?w=600&q=80",
     "description": "Vibrant bandhani print kurta in comfortable cotton fabric. Great for festive occasions.",
     "badge": "Festive",
     "inStock": true,
@@ -292,7 +352,7 @@
     "category": "Kurta",
     "price": 2599,
     "originalPrice": 3400,
-    "image": "http://localhost:5000/uploads/1775720101705-902794028.png",
+    "image": "https://images.unsplash.com/photo-1770359993283-a2c2f386584e?w=600&q=80",
     "description": "Deep indigo linen kurta with mandarin collar. Understated luxury for everyday elegance.",
     "badge": "New",
     "inStock": true,
@@ -300,7 +360,20 @@
     "reviews": 89,
     "noOffers": false,
     "applicableCoupon": "SAVE20",
-    "updatedAt": "2026-04-09T07:35:01.708Z"
+    "updatedAt": "2026-12-24T08:55:28.958Z",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL",
+      "XXXL"
+    ],
+    "sizePrices": {
+      "XL": 2599,
+      "XXL": 2699,
+      "XXXL": 2799
+    }
   },
   {
     "id": "tp-001",
@@ -308,7 +381,7 @@
     "category": "Track Pants",
     "price": 1499,
     "originalPrice": 2000,
-    "image": "http://localhost:5000/uploads/1775721410719-638300894.jpg",
+    "image": "https://images.unsplash.com/photo-1636533104731-1613d7deaaa3?w=600&q=80",
     "description": "Premium tech-fleece track pants with tapered fit. Zippered pockets and elasticated cuffs.",
     "badge": "Bestseller",
     "inStock": true,
@@ -316,7 +389,20 @@
     "reviews": 345,
     "noOffers": false,
     "applicableCoupon": "",
-    "updatedAt": "2026-04-09T07:56:50.733Z"
+    "updatedAt": "2026-12-24T08:55:29.179Z",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL",
+      "XXXL"
+    ],
+    "sizePrices": {
+      "XL": 1499,
+      "XXL": 1599,
+      "XXXL": 1699
+    }
   },
   {
     "id": "tp-002",
@@ -324,7 +410,7 @@
     "category": "Track Pants",
     "price": 1299,
     "originalPrice": 1800,
-    "image": "http://localhost:5000/uploads/1775720110659-724052560.png",
+    "image": "https://images.unsplash.com/photo-1635969506664-9d490128ba30?w=600&q=80",
     "description": "Slim-cut joggers in moisture-wicking fabric. Drawstring waist with deep pockets.",
     "badge": "New",
     "inStock": true,
@@ -332,7 +418,12 @@
     "reviews": 223,
     "noOffers": false,
     "applicableCoupon": "",
-    "updatedAt": "2026-04-09T07:35:10.663Z"
+    "updatedAt": "2026-12-24T07:14:03.190Z",
+    "sizes": [
+      "M",
+      "L",
+      "XL"
+    ]
   },
   {
     "id": "tp-003",
@@ -346,5 +437,165 @@
     "inStock": true,
     "rating": 4.5,
     "reviews": 178
+  },
+  {
+    "id": "pj-001",
+    "name": "White Pajama",
+    "category": "Pajama",
+    "price": 600,
+    "image": "/products/pajama/white-01-front.webp",
+    "images": [
+      "/products/pajama/white-01-front.webp",
+      "/products/pajama/white-02-back.webp",
+      "/products/pajama/white-03-waistband.webp",
+      "/products/pajama/white-04-hem.webp"
+    ],
+    "imageLabels": [
+      "Front view",
+      "Back view",
+      "Elastic waistband",
+      "Hem detail"
+    ],
+    "description": "A clean white pajama with an elasticated back waistband, front pleats, a pressed crease, belt loops, side pockets and a neat finished hem. Priced at ₹600; shipping is charged separately at checkout.",
+    "badge": "New",
+    "inStock": true,
+    "noOffers": false,
+    "applicableCoupon": "",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "sizeChart": {
+      "head": [
+        "Size",
+        "Waist (in)",
+        "Hip (in)",
+        "Length (in)",
+        "Leg opening (in)"
+      ],
+      "rows": [
+        [
+          "S",
+          "32",
+          "22",
+          "36.5",
+          "18"
+        ],
+        [
+          "M",
+          "34",
+          "25",
+          "39",
+          "20"
+        ],
+        [
+          "L",
+          "36",
+          "25",
+          "40",
+          "20"
+        ],
+        [
+          "XL",
+          "38",
+          "26",
+          "41",
+          "20"
+        ],
+        [
+          "XXL",
+          "40",
+          "26",
+          "42",
+          "20"
+        ]
+      ],
+      "note": "All measurements are in inches. A minor variation of 0.5–1 inch may occur due to manual measurement."
+    },
+    "createdAt": "2026-12-24T10:25:17.013Z",
+    "updatedAt": "2026-12-24T10:34:16.525Z"
+  },
+  {
+    "id": "pj-002",
+    "name": "Black Pajama",
+    "category": "Pajama",
+    "price": 600,
+    "image": "/products/pajama/black-01-front.webp",
+    "images": [
+      "/products/pajama/black-01-front.webp",
+      "/products/pajama/black-02-back.webp",
+      "/products/pajama/black-03-waistband-pocket.webp",
+      "/products/pajama/black-04-back-waistband.webp"
+    ],
+    "imageLabels": [
+      "Front view",
+      "Back view",
+      "Waistband & pocket",
+      "Elastic back waistband"
+    ],
+    "description": "A black pajama with an elasticated back waistband, button and zip fly, belt loops, side pockets, a pressed crease and turned-up hems. Priced at ₹600; shipping is charged separately at checkout.",
+    "badge": "New",
+    "inStock": true,
+    "noOffers": false,
+    "applicableCoupon": "",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "sizeChart": {
+      "head": [
+        "Size",
+        "Waist (in)",
+        "Hip (in)",
+        "Length (in)",
+        "Leg opening (in)"
+      ],
+      "rows": [
+        [
+          "S",
+          "30",
+          "21",
+          "40",
+          "19"
+        ],
+        [
+          "M",
+          "32",
+          "24",
+          "40",
+          "19"
+        ],
+        [
+          "L",
+          "34",
+          "24",
+          "40",
+          "19"
+        ],
+        [
+          "XL",
+          "36",
+          "26",
+          "40",
+          "20"
+        ],
+        [
+          "XXL",
+          "38",
+          "26",
+          "40",
+          "20"
+        ]
+      ],
+      "note": "All measurements are in inches. A minor variation of 0.5–1 inch may occur due to manual measurement."
+    },
+    "createdAt": "2026-12-24T10:25:17.013Z",
+    "updatedAt": "2026-12-24T10:34:16.526Z"
   }
 ]

@@ -3,7 +3,7 @@
     "id": "user-1773649950668",
     "name": "Mayur",
     "email": "mayur@gmail.com",
-    "password": "Abcd123@",
+    "password": "scrypt$3640cb0c8463a174d50b16af269a14c8$ae39c34ff573d4fc46d906864354c8462bc721a8fe2edfa044b76159fc10fb2bf48d027a5dea10ebbd018cf413f824b1ce73cc20cfb205575f22d86d665df766",
     "phone": "7894561233",
     "role": "user",
     "lastLogin": "2026-03-16T08:48:32.669Z"
@@ -12,7 +12,7 @@
     "id": "user-1773650970267",
     "name": "Devansh",
     "email": "devanshparajapati99@gmail.com",
-    "password": "Abcde123@",
+    "password": "scrypt$5cf2dee427a4e92db4bd5bfb90369bba$c4365da0f7186621332780937d94d732a21d808006e8cab3e070c4ca18ca26e32031b8f744f0d9e78773094e6b359fca8651f05b96c50cd15afba7fe41fec496",
     "phone": "8780873606",
     "role": "user",
     "lastLogin": "2026-03-17T11:44:45.721Z"
@@ -21,7 +21,7 @@
     "id": "user-1775634685677",
     "name": "Prajapati",
     "email": "pati@gmail.com",
-    "password": "Abcd123@",
+    "password": "scrypt$2656d8880339067165af14cd1f97bbaf$c9ef60aea3aedd539d059212b6e4bf4dbbfa654219bf6f1f182bea21640bc263551d0d5ea83156d62437be83179768aa21cd35ad90a76ae6a8ee6f78b6477aa3",
     "phone": "4561237895",
     "role": "user",
     "lastLogin": "2026-04-08T11:03:50.914Z"
@@ -30,7 +30,7 @@
     "id": "user-1779104193533",
     "name": "Devansh",
     "email": "aaa@gmail.com",
-    "password": "Abcd123@",
+    "password": "scrypt$2f4e2cd1e91fcedc20609aa4e66c73c8$9302729d2d143492512cbe07378f14148e07c7e7f711ad0545291148dc4693114b22790d1f0e9913805653f1b6a05d3607e1a45d3f70690add3724e39ce4c8d1",
     "phone": "8780873606",
     "role": "user"
   }

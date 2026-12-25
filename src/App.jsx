@@ -1,165 +1,134 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { StoreProvider } from './context/StoreContext';
+import { Suspense, lazy, useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useLocation, Link } from 'react-router-dom';
+import { MotionConfig, motion } from 'framer-motion';
+import { StoreProvider, useStore } from './context/StoreContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import CartDrawer from './components/CartDrawer';
 import QuickViewModal from './components/QuickViewModal';
 import ProtectedRoute from './components/ProtectedRoute';
-import Home from './pages/Home';
-import Shop from './pages/Shop';
-import About from './pages/About';
-import Contact from './pages/Contact';
-import Cart from './pages/Cart';
-import Admin from './pages/Admin';
-import AdminLogin from './pages/AdminLogin';
-import Login from './pages/Login';
-import Signup from './pages/Signup';
-import Wishlist from './pages/Wishlist';
-import MyOrders from './pages/MyOrders';
-import PrivacyPolicy from './pages/PrivacyPolicy';
-import TermsOfService from './pages/TermsOfService';
-import Checkout from './pages/Checkout';
-import OrderSuccess from './pages/OrderSuccess';
-
-
 import WhatsAppButton from './components/WhatsAppButton';
+import { Logo, Toast } from './components/ui';
+import Home from './pages/Home';
 
-// Layout with Navbar + Footer
+// Route-level code splitting: only the homepage ships in the first bundle.
+const Shop = lazy(() => import('./pages/Shop'));
+const ProductDetail = lazy(() => import('./pages/ProductDetail'));
+const About = lazy(() => import('./pages/About'));
+const Contact = lazy(() => import('./pages/Contact'));
+const Cart = lazy(() => import('./pages/Cart'));
+const Checkout = lazy(() => import('./pages/Checkout'));
+const OrderSuccess = lazy(() => import('./pages/OrderSuccess'));
+const Wishlist = lazy(() => import('./pages/Wishlist'));
+const Login = lazy(() => import('./pages/Login'));
+const Signup = lazy(() => import('./pages/Signup'));
+const Account = lazy(() => import('./pages/Account'));
+const JournalArticle = lazy(() => import('./pages/JournalArticle'));
+const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
+const TermsOfService = lazy(() => import('./pages/TermsOfService'));
+const Admin = lazy(() => import('./pages/Admin'));
+const AdminLogin = lazy(() => import('./pages/AdminLogin'));
+
+const ScrollToTop = () => {
+  const { pathname } = useLocation();
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  return null;
+};
+
+const PageLoader = () => (
+  <div className="grid min-h-[100svh] place-items-center bg-ivory" aria-busy="true" aria-label="Loading">
+    <motion.div animate={{ opacity: [0.3, 1, 0.3] }} transition={{ duration: 1.6, repeat: Infinity }}><Logo /></motion.div>
+  </div>
+);
+
+const Page = ({ children }) => {
+  const { pathname } = useLocation();
+  return (
+    <motion.div key={pathname} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5 }}>
+      {children}
+    </motion.div>
+  );
+};
+
+const Overlays = () => {
+  const { toast } = useStore();
+  return (
+    <>
+      <CartDrawer />
+      <QuickViewModal />
+      <Toast toast={toast} />
+    </>
+  );
+};
+
 const MainLayout = ({ children }) => (
   <>
+    <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:bg-espresso focus:px-4 focus:py-3 focus:text-ivory">Skip to content</a>
     <Navbar />
-    {children}
+    <div id="content"><Page>{children}</Page></div>
     <Footer />
-    <QuickViewModal />
+    <Overlays />
     <WhatsAppButton />
   </>
 );
 
-// Admin layout (no navbar/footer)
-const AdminLayout = ({ children }) => (
+const BareLayout = ({ children }) => (
   <>
-    {children}
-    <QuickViewModal />
+    <Page>{children}</Page>
+    <Overlays />
   </>
 );
 
-// Inner App with access to context
-const AppRoutes = () => {
-  return (
+const NotFound = () => (
+  <main className="frame flex min-h-[80svh] flex-col items-start justify-center pt-32">
+    <p className="eyebrow">404</p>
+    <h1 className="display-lg mt-4">This page has moved on.</h1>
+    <p className="mt-4 text-walnut">The piece you are looking for is not here — but plenty of others are.</p>
+    <Link to="/shop" className="btn-dark mt-10">Explore the collection</Link>
+  </main>
+);
+
+const main = (el) => <MainLayout>{el}</MainLayout>;
+
+const AppRoutes = () => (
+  <Suspense fallback={<PageLoader />}>
+    <ScrollToTop />
     <Routes>
-      {/* Public routes */}
-      <Route
-        path="/"
-        element={
-          <MainLayout>
-            <Home />
-          </MainLayout>
-        }
-      />
-      <Route
-        path="/shop"
-        element={
-          <MainLayout>
-            <Shop />
-          </MainLayout>
-        }
-      />
-      <Route
-        path="/about"
-        element={
-          <MainLayout>
-            <About />
-          </MainLayout>
-        }
-      />
-      <Route
-        path="/contact"
-        element={
-          <MainLayout>
-            <Contact />
-          </MainLayout>
-        }
-      />
-      <Route
-        path="/cart"
-        element={
-          <MainLayout>
-            <Cart />
-          </MainLayout>
-        }
-      />
+      <Route path="/" element={main(<Home />)} />
+      <Route path="/shop" element={main(<Shop />)} />
+      <Route path="/product/:id" element={main(<ProductDetail />)} />
+      <Route path="/about" element={main(<About />)} />
+      <Route path="/contact" element={main(<Contact />)} />
+      <Route path="/cart" element={main(<Cart />)} />
+      <Route path="/checkout" element={main(<Checkout />)} />
+      <Route path="/wishlist" element={main(<Wishlist />)} />
+      <Route path="/account" element={main(<Account />)} />
+      <Route path="/my-orders" element={<Navigate to="/account?tab=orders" replace />} />
+      <Route path="/journal/:slug" element={main(<JournalArticle />)} />
+      <Route path="/privacy-policy" element={main(<PrivacyPolicy />)} />
+      <Route path="/terms-of-service" element={main(<TermsOfService />)} />
 
-      <Route
-        path="/wishlist"
-        element={
-          <MainLayout>
-            <Wishlist />
-          </MainLayout>
-        }
-      />
-      
-      <Route
-        path="/my-orders"
-        element={
-          <ProtectedRoute>
-            <MainLayout>
-              <MyOrders />
-            </MainLayout>
-          </ProtectedRoute>
-        }
-      />
-      
-      {/* Auth routes */}
-      <Route
-        path="/login"
-        element={
-          <MainLayout>
-            <Login />
-          </MainLayout>
-        }
-      />
-      <Route
-        path="/signup"
-        element={
-          <MainLayout>
-            <Signup />
-          </MainLayout>
-        }
-      />
+      <Route path="/login" element={<BareLayout><Login /></BareLayout>} />
+      <Route path="/signup" element={<BareLayout><Signup /></BareLayout>} />
+      <Route path="/order-success" element={<BareLayout><OrderSuccess /></BareLayout>} />
 
-      {/* Admin routes */}
+      {/* Admin (unchanged behaviour) */}
       <Route path="/admin-login" element={<AdminLogin />} />
-      <Route
-        path="/admin-portal"
-        element={
-          <ProtectedRoute>
-            <AdminLayout>
-              <Admin />
-            </AdminLayout>
-          </ProtectedRoute>
-        }
-      />
+      <Route path="/admin-portal" element={<ProtectedRoute><Admin /><QuickViewModal /></ProtectedRoute>} />
 
-      <Route path="/privacy-policy" element={<MainLayout><PrivacyPolicy /></MainLayout>} />
-      <Route path="/terms-of-service" element={<MainLayout><TermsOfService /></MainLayout>} />
-
-      {/* Checkout & Order */}
-      <Route path="/checkout" element={<MainLayout><Checkout /></MainLayout>} />
-      <Route path="/order-success" element={<OrderSuccess />} />
-
-      {/* Catch-all */}
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={main(<NotFound />)} />
     </Routes>
-  );
-};
+  </Suspense>
+);
 
-const App = () => {
-  return (
-    <BrowserRouter>
+const App = () => (
+  <BrowserRouter>
+    <MotionConfig reducedMotion="user">
       <StoreProvider>
         <AppRoutes />
       </StoreProvider>
-    </BrowserRouter>
-  );
-};
+    </MotionConfig>
+  </BrowserRouter>
+);
 
 export default App;

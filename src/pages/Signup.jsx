@@ -1,158 +1,63 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { User, Mail, Lock, AlertCircle } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useStore } from '../context/StoreContext';
+import AuthLayout from '../components/AuthLayout';
+import { Spinner, useSeo } from '../components/ui';
+import { EDITORIAL } from '../lib/images';
 
 const Signup = () => {
   const { signup } = useStore();
   const navigate = useNavigate();
-  const [form, setForm] = useState({ name: '', email: '', password: '', confirmPassword: '', phone: '' });
+  const location = useLocation();
+  const [form, setForm] = useState({ name: '', email: '', phone: '', password: '' });
+  const [errors, setErrors] = useState({});
   const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [busy, setBusy] = useState(false);
+  useSeo('Create account');
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError('');
-    
-    if (form.password !== form.confirmPassword) {
-      return setError('Passwords do not match');
-    }
-
-    setLoading(true);
-    const result = await signup({ 
-      name: form.name, 
-      email: form.email, 
-      password: form.password, 
-      phone: form.phone 
-    });
-    setLoading(false);
-    
-    if (result.success) {
-      navigate('/', { replace: true });
-    } else {
-      setError(result.message);
-    }
+  const validate = () => {
+    const e = {};
+    if (!form.name.trim()) e.name = 'Please enter your name.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = 'Enter a valid email address.';
+    if (form.phone && !/^\d{10}$/.test(form.phone)) e.phone = 'Enter a valid 10-digit mobile number.';
+    if (form.password.length < 6) e.password = 'Use at least 6 characters.';
+    setErrors(e);
+    return !Object.keys(e).length;
   };
 
+  const submit = async (e) => {
+    e.preventDefault();
+    if (!validate()) return;
+    setBusy(true);
+    setError('');
+    const res = await signup({ ...form, name: form.name.trim(), email: form.email.trim() });
+    setBusy(false);
+    if (res.success) navigate(location.state?.from || '/account', { replace: true });
+    else setError(res.message);
+  };
+
+  const field = (name, label, props = {}) => (
+    <label className="block">
+      <span className="field-label">{label}</span>
+      <input {...props} value={form[name]} onChange={(e) => setForm({ ...form, [name]: props.inputMode === 'numeric' ? e.target.value.replace(/\D/g, '').slice(0, 10) : e.target.value })} aria-invalid={!!errors[name]} className="field" />
+      {errors[name] && <p className="field-error">{errors[name]}</p>}
+    </label>
+  );
+
   return (
-    <main className="min-h-screen bg-cream flex items-center justify-center p-4 pt-24">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-10">
-          <img src="/logo.jpeg" alt="Logo" className="w-20 h-20 mx-auto mb-6 object-contain" />
-          <h1 className="font-serif text-3xl text-charcoal font-bold mb-1">Create Account</h1>
-          <p className="text-muted text-sm">Join the Caballero community</p>
-        </div>
-
-        <div className="bg-white rounded-2xl shadow-luxury p-8">
-          {error && (
-            <div className="flex items-center gap-2 bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 rounded-xl mb-6">
-              <AlertCircle size={15} />
-              {error}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="block text-xs tracking-widest uppercase font-medium text-charcoal mb-2">
-                Mobile Number
-              </label>
-              <div className="relative">
-                <AlertCircle size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
-                <input
-                  type="tel"
-                  required
-                  value={form.phone}
-                  onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                  placeholder="+91 00000 00000"
-                  className="w-full pl-10 pr-4 py-3 text-sm border border-beige rounded-xl bg-cream focus:outline-none focus:border-brown transition-colors"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs tracking-widest uppercase font-medium text-charcoal mb-2">
-                Full Name
-              </label>
-              <div className="relative">
-                <User size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
-                <input
-                  type="text"
-                  required
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  placeholder="John Doe"
-                  className="w-full pl-10 pr-4 py-3 text-sm border border-beige rounded-xl bg-cream focus:outline-none focus:border-brown transition-colors"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs tracking-widest uppercase font-medium text-charcoal mb-2">
-                Email Address
-              </label>
-              <div className="relative">
-                <Mail size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
-                <input
-                  type="email"
-                  required
-                  value={form.email}
-                  onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  placeholder="name@example.com"
-                  className="w-full pl-10 pr-4 py-3 text-sm border border-beige rounded-xl bg-cream focus:outline-none focus:border-brown transition-colors"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs tracking-widest uppercase font-medium text-charcoal mb-2">
-                Password
-              </label>
-              <div className="relative">
-                <Lock size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
-                <input
-                  type="password"
-                  required
-                  value={form.password}
-                  onChange={(e) => setForm({ ...form, password: e.target.value })}
-                  placeholder="Create password"
-                  className="w-full pl-10 pr-4 py-3 text-sm border border-beige rounded-xl bg-cream focus:outline-none focus:border-brown transition-colors"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs tracking-widest uppercase font-medium text-charcoal mb-2">
-                Confirm Password
-              </label>
-              <div className="relative">
-                <Lock size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
-                <input
-                  type="password"
-                  required
-                  value={form.confirmPassword}
-                  onChange={(e) => setForm({ ...form, confirmPassword: e.target.value })}
-                  placeholder="Confirm password"
-                  className="w-full pl-10 pr-4 py-3 text-sm border border-beige rounded-xl bg-cream focus:outline-none focus:border-brown transition-colors"
-                />
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-3.5 bg-charcoal text-white text-sm tracking-widest uppercase font-medium rounded-xl hover:bg-brown transition-colors duration-300 disabled:opacity-60 mt-2"
-            >
-              {loading ? 'Creating Account...' : 'Sign Up'}
-            </button>
-          </form>
-
-          <p className="text-center text-sm text-muted mt-8">
-            Already have an account?{' '}
-            <Link to="/login" className="text-brown font-semibold hover:underline">Sign In</Link>
-          </p>
-        </div>
-      </div>
-    </main>
+    <AuthLayout eyebrow="Join Caballero" title="Create account" image={EDITORIAL.evening}>
+      <form onSubmit={submit} className="space-y-7" noValidate>
+        {field('name', 'Full name', { autoComplete: 'name' })}
+        {field('email', 'Email', { type: 'email', autoComplete: 'email' })}
+        {field('phone', 'Mobile number (optional)', { inputMode: 'numeric', autoComplete: 'tel-national' })}
+        {field('password', 'Password', { type: 'password', autoComplete: 'new-password' })}
+        {error && <p className="border-l-2 border-mocha bg-sand/60 px-4 py-3 text-sm" role="alert">{error}</p>}
+        <button type="submit" disabled={busy} className="btn-dark w-full">{busy ? <Spinner /> : 'Create account'}</button>
+        <p className="text-center text-sm text-walnut">
+          Already a member? <Link to="/login" state={location.state} className="font-semibold text-espresso underline underline-offset-4">Sign in</Link>
+        </p>
+      </form>
+    </AuthLayout>
   );
 };
 

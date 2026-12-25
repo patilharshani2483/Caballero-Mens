@@ -1,149 +1,63 @@
-import { useEffect } from 'react';
-import { useLocation, useNavigate, Link } from 'react-router-dom';
-import { CheckCircle, Package, ArrowRight, Home } from 'lucide-react';
+import { Link, Navigate, useLocation } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { useStore } from '../context/StoreContext';
+import { EASE, Logo, MaskText, useSeo } from '../components/ui';
+import { productImage, unsplash, EDITORIAL } from '../lib/images';
+import { formatPrice } from '../lib/catalog';
 
 const OrderSuccess = () => {
-  const location = useLocation();
-  const navigate = useNavigate();
-  const { orderId, total, address } = location.state || {};
-
-  useEffect(() => {
-    // If someone navigates here directly without state, redirect
-    if (!location.state) {
-      navigate('/');
-    }
-  }, [location.state, navigate]);
-
-  if (!location.state) return null;
+  const { state } = useLocation();
+  const { user } = useStore();
+  useSeo('Order confirmed');
+  const order = state?.order;
+  if (!order) return <Navigate to="/" replace />;
+  const addr = order.shippingAddress;
 
   return (
-    <div style={{
-      minHeight: '100vh',
-      background: 'linear-gradient(135deg, #fdf8f0 0%, #fff9f0 100%)',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      padding: '20px',
-    }}>
-      <div style={{
-        background: '#fff',
-        borderRadius: '24px',
-        padding: '52px 44px',
-        boxShadow: '0 8px 40px rgba(139,69,19,0.10)',
-        border: '1px solid #f0e8d8',
-        maxWidth: '520px',
-        width: '100%',
-        textAlign: 'center',
-      }}>
-        {/* Animated checkmark */}
-        <div style={{
-          width: '88px', height: '88px', borderRadius: '50%',
-          background: 'linear-gradient(135deg, #2c7a5c, #38a169)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          margin: '0 auto 28px',
-          boxShadow: '0 6px 24px rgba(56,161,105,0.30)',
-          animation: 'popIn 0.4s ease-out',
-        }}>
-          <CheckCircle size={46} color="#fff" strokeWidth={2.5} />
-        </div>
-
-        <h1 style={{
-          fontFamily: 'Georgia, serif',
-          fontSize: '2rem',
-          color: '#2c2c2c',
-          marginBottom: '10px',
-          lineHeight: '1.2',
-        }}>
-          Order Placed! 🎉
-        </h1>
-        <p style={{ color: '#666', fontSize: '15px', lineHeight: '1.6', marginBottom: '28px' }}>
-          Thank you{address?.fullName ? `, ${address.fullName}` : ''}! Your Caballero order has been confirmed and is being processed.
+    <main className="grid min-h-[100svh] lg:grid-cols-2">
+      <div className="relative hidden overflow-hidden lg:block">
+        <motion.img initial={{ scale: 1.15 }} animate={{ scale: 1 }} transition={{ duration: 2.2, ease: EASE }} src={unsplash(EDITORIAL.atelier, 1400)} alt="" className="img-cover absolute inset-0" />
+        <div className="absolute inset-0 bg-espresso/25" />
+        <div className="absolute left-10 top-10"><Link to="/"><Logo light /></Link></div>
+      </div>
+      <div className="flex flex-col justify-center px-6 py-16 sm:px-12 lg:px-20">
+        <div className="mb-10 lg:hidden"><Link to="/"><Logo /></Link></div>
+        <motion.svg viewBox="0 0 52 52" className="h-14 w-14 text-mocha" initial="hidden" animate="show" aria-hidden="true">
+          <motion.circle cx="26" cy="26" r="24" fill="none" stroke="currentColor" strokeWidth="1.2" variants={{ hidden: { pathLength: 0 }, show: { pathLength: 1, transition: { duration: 1, ease: EASE } } }} />
+          <motion.path d="M15 27l7 7 15-16" fill="none" stroke="currentColor" strokeWidth="1.6" variants={{ hidden: { pathLength: 0 }, show: { pathLength: 1, transition: { duration: 0.6, delay: 0.8, ease: EASE } } }} />
+        </motion.svg>
+        <p className="eyebrow mt-8">Order {order.id}</p>
+        <MaskText as="h1" lines={['Thank you.', <span key="b" className="italic text-mocha">It is yours.</span>]} className="display-lg mt-4" animateOnMount delay={0.3} />
+        <p className="mt-6 max-w-md text-walnut">
+          Your payment has been received and your order is being prepared. {addr?.phone && <>We will send delivery updates to {addr.phone}.</>}
         </p>
 
-        {/* Order Info Card */}
-        <div style={{
-          background: '#fdf8f0',
-          borderRadius: '14px',
-          padding: '20px',
-          marginBottom: '28px',
-          border: '1px solid #f0e8d8',
-          textAlign: 'left',
-        }}>
-          {orderId && (
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
-              <span style={{ fontSize: '13px', color: '#888' }}>Order ID</span>
-              <span style={{ fontSize: '13px', fontWeight: '700', color: '#8B4513', fontFamily: 'monospace' }}>
-                #{orderId}
-              </span>
-            </div>
-          )}
-          {total && (
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
-              <span style={{ fontSize: '13px', color: '#888' }}>Amount Paid</span>
-              <span style={{ fontSize: '13px', fontWeight: '700', color: '#2c2c2c' }}>₹{total.toLocaleString()}</span>
-            </div>
-          )}
-          {address && (
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ fontSize: '13px', color: '#888' }}>Delivering to</span>
-              <span style={{ fontSize: '13px', fontWeight: '600', color: '#2c2c2c', textAlign: 'right', maxWidth: '200px' }}>
-                {address.city}, {address.state}
-              </span>
-            </div>
-          )}
+        <div className="mt-10 max-w-lg border-y border-line py-6">
+          <ul className="space-y-4">
+            {order.items.map((i, idx) => (
+              <li key={idx} className="flex items-center gap-4 text-sm">
+                <div className="h-16 w-12 shrink-0 overflow-hidden bg-sand"><img src={productImage(i.image, 120)} alt="" className="img-cover" /></div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-display text-base">{i.name}</p>
+                  <p className="text-xs text-walnut">{[i.size && `Size ${i.size}`, i.color, `Qty ${i.quantity}`].filter(Boolean).join(' · ')}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <dl className="mt-6 space-y-2 text-sm">
+            {order.discount > 0 && <div className="flex justify-between"><dt className="text-walnut">Offer</dt><dd>−{formatPrice(order.discount)}</dd></div>}
+            <div className="flex justify-between"><dt className="text-walnut">Shipping</dt><dd>{order.shipping ? formatPrice(order.shipping) : 'Complimentary'}</dd></div>
+            <div className="flex items-baseline justify-between pt-2"><dt className="text-[0.7rem] font-semibold uppercase tracking-[0.2em]">Total paid</dt><dd className="font-display text-2xl">{formatPrice(order.total)}</dd></div>
+          </dl>
+          {addr && <p className="mt-6 text-sm text-walnut"><span className="font-semibold text-espresso">Delivering to:</span> {addr.fullName}, {addr.address}, {addr.city}, {addr.state} – {addr.pincode}</p>}
         </div>
 
-        {/* Delivery info */}
-        <div style={{
-          display: 'flex', alignItems: 'center', gap: '12px',
-          background: '#f0faf5', border: '1px solid #c6e8d5',
-          borderRadius: '12px', padding: '14px 16px', marginBottom: '28px',
-        }}>
-          <Package size={22} color="#2c7a5c" />
-          <p style={{ fontSize: '13px', color: '#2c7a5c', fontWeight: '500', textAlign: 'left', lineHeight: '1.4' }}>
-            Your order will be delivered within <strong>5–7 business days</strong>. You'll receive a tracking update soon.
-          </p>
-        </div>
-
-        {/* Action Buttons */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          <Link
-            to="/my-orders"
-            style={{
-              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
-              background: '#8B4513', color: '#fff', borderRadius: '12px', padding: '15px',
-              fontWeight: '700', fontSize: '14px', letterSpacing: '1px', textTransform: 'uppercase',
-              textDecoration: 'none', transition: 'background 0.2s',
-            }}
-            onMouseEnter={(e) => e.currentTarget.style.background = '#6b3410'}
-            onMouseLeave={(e) => e.currentTarget.style.background = '#8B4513'}
-          >
-            Track My Order <ArrowRight size={16} />
-          </Link>
-          <Link
-            to="/shop"
-            style={{
-              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
-              background: '#fdf8f0', color: '#8B4513', borderRadius: '12px', padding: '14px',
-              fontWeight: '600', fontSize: '14px', border: '1.5px solid #e0d0c0',
-              textDecoration: 'none', transition: 'background 0.2s',
-            }}
-            onMouseEnter={(e) => e.currentTarget.style.background = '#f5ead8'}
-            onMouseLeave={(e) => e.currentTarget.style.background = '#fdf8f0'}
-          >
-            <Home size={16} /> Continue Shopping
-          </Link>
+        <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+          {user && <Link to="/account?tab=orders" className="btn-dark">View my orders</Link>}
+          <Link to="/shop" className="btn-outline">Continue shopping</Link>
         </div>
       </div>
-
-      <style>{`
-        @keyframes popIn {
-          0% { transform: scale(0.5); opacity: 0; }
-          70% { transform: scale(1.1); }
-          100% { transform: scale(1); opacity: 1; }
-        }
-      `}</style>
-    </div>
+    </main>
   );
 };
 

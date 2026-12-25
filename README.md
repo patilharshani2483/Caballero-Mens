@@ -1,99 +1,63 @@
-# 🤠 Caballero Casual – Men's Premium Fashion
+# Caballero Casual — Dress Beyond Ordinary.
 
-A luxury e-commerce website for **Caballero Mens Fashion Wear**, built with React + TailwindCSS (frontend) and Node.js + Express (backend).
+Premium menswear e-commerce: React 19 + Vite + Tailwind CSS + Framer Motion on the front end, Node/Express with JSON-file storage and Razorpay on the back end.
 
----
-
-## 📁 Project Structure
-
-```
-caballero-mens/
-├── frontend/                 # React + Vite + TailwindCSS
-│   ├── public/
-│   │   └── favicon.svg
-│   ├── src/
-│   │   ├── context/
-│   │   │   └── StoreContext.jsx       # THE ENGINE (Context + LocalStorage)
-│   │   ├── components/
-│   │   │   ├── Navbar.jsx             # Sticky transparent-to-cream navbar
-│   │   │   ├── Footer.jsx             # Dark footer with links & contact
-│   │   │   ├── ProductCard.jsx        # Premium card with Quick View
-│   │   │   ├── QuickViewModal.jsx     # Product quick-view modal
-│   │   │   └── ProtectedRoute.jsx     # Admin auth guard
-│   │   ├── pages/
-│   │   │   ├── Home.jsx               # Hero + Categories + Featured
-│   │   │   ├── Shop.jsx               # Filterable product gallery
-│   │   │   ├── Admin.jsx              # Owner Portal (CRUD)
-│   │   │   ├── AdminLogin.jsx         # Admin login page
-│   │   │   ├── Cart.jsx               # Shopping cart page
-│   │   │   ├── About.jsx              # Brand story page
-│   │   │   └── Contact.jsx            # Contact form & info
-│   │   ├── App.jsx                    # Router & layouts
-│   │   ├── main.jsx                   # Entry point
-│   │   └── index.css                  # Global styles + Tailwind
-│   ├── tailwind.config.js
-│   ├── postcss.config.js
-│   └── package.json
-│
-└── backend/                  # Node.js + Express REST API
-    ├── data/
-    │   └── products.json              # JSON file-based persistence
-    ├── server.js                      # Main API server
-    └── package.json
-```
-
----
-
-## 🚀 Getting Started
-
-### Frontend
+## Run locally
 
 ```bash
-cd frontend
 npm install
-npm run dev
+cp .env.example .env      # add Razorpay keys if you have them
+npm run server            # API  → http://localhost:5000
+npm run dev               # site → http://localhost:5173
 ```
 
-Runs at: **http://localhost:5173**
+Production: `npm run build`, then `npm run server` also serves the built site from `dist/` on port 5000.
 
-### Backend (Optional – App works with LocalStorage)
+## Payments (Razorpay)
 
-```bash
-cd backend
-npm start
+| Variable | Where | Purpose |
+|---|---|---|
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | server `.env` | Creates orders and verifies signatures. The secret never reaches the browser. |
+| `RAZORPAY_WEBHOOK_SECRET` | server `.env` | Verifies `/api/payment/webhook`. |
+| `VITE_RAZORPAY_KEY_ID` | front-end `.env` | Public key that opens the Razorpay checkout. |
+
+- Order amounts are calculated **on the server** from catalogue prices, coupons and shipping. Prices sent by the browser are ignored.
+- In live mode an order is saved as *Paid* only after the Razorpay signature checks out.
+- Without keys the server runs in **test mode**. Checkout then shows a clearly labelled "Simulated payment" window and no money moves.
+
+## Structure
+
+```
+server.js                 Express API (products, auth, account, coupons, orders, payments, newsletter, contact)
+data/*.json               File storage (products, users, orders, coupons; subscribers/messages are created when first used)
+src/
+  lib/                    api.js · catalog.js (sizes, colours, collections, occasions, sorting) · images.js · journal.js
+  context/StoreContext    Catalogue, auth, cart (size/colour lines), wishlist, addresses, coupons, orders
+  components/             Navbar (mega menu, search), CartDrawer, ProductCard, QuickView, ProductOptions (size guide),
+                          RazorpayCheckout, OrderSummary, Footer (newsletter), ui.jsx (motion primitives, modal, drawer)
+  pages/                  Home, Shop, ProductDetail, Cart, Checkout, OrderSuccess, Wishlist, Login, Signup,
+                          Account (orders · addresses · profile), About, Contact, JournalArticle, legal pages, Admin
 ```
 
-Runs at: **http://localhost:5000**
+## Design system
 
----
+| Role | Token | Colour |
+|---|---|---|
+| Bone (primary background) | `ivory` | `#F2EEE6` |
+| Stone (secondary background) | `sand` | `#E4DDD0` |
+| Ink (text, dark sections) | `espresso` | `#141210` |
+| Secondary text | `walnut` | `#5E564C` |
+| Oxblood (CTA) / Ink (hover) | `mocha` | `#7A2B22` / `#141210` |
+| Antique gold (accent) | `champagne` | `#C4A26A` |
+| Borders | `line` | `#D5CDBF` |
+| Details | `taupe` | `#948B7F` |
 
-## 🔐 Admin Access
+Fonts: Cormorant Garamond for headlines, Jost for body text. The tokens are in `tailwind.config.cjs`.
 
-- **URL:** http://localhost:5173/admin-portal
-- **Username:** `caballero_admin`
-- **Password:** `Caballero@2025`
+## Admin
 
----
+`/admin-login` · username `caballero_admin` · password `Caballero@2025` (unchanged from before).
 
-## ✨ Features
+## API additions in this version
 
-| Feature | Description |
-|---------|-------------|
-| 🏠 Home | Animated hero + 6-category grid + featured products |
-| 🛍️ Shop | Filter by category, search, sort, price range |
-| 👁️ Quick View | Modal with size selection and add to cart |
-| 🛒 Cart | Quantity controls, order summary, free shipping threshold |
-| 🔐 Admin Portal | Password-protected CRUD: Add, Edit, Delete products |
-| 💾 LocalStorage | All changes persist across page refreshes |
-| 📱 Responsive | Mobile-first design with hamburger menu |
-
----
-
-## 🎨 Brand Colors
-
-| Color | Hex |
-|-------|-----|
-| Beige | `#F5F5DC` |
-| Cream | `#FFFDD0` |
-| Charcoal | `#2C2C2C` |
-| Soft Brown | `#8B4513` |
+`GET/PUT /api/users/:id` · `GET/POST/PUT/DELETE /api/users/:id/addresses[/:addrId]` · `GET /api/users/:id/orders` · `POST /api/cart/quote` · `POST /api/newsletter` · `POST /api/contact` · `GET /api/admin/subscribers` · `GET /api/admin/messages`

@@ -1,488 +1,190 @@
-// import { Link } from 'react-router-dom';
-// import { Instagram, Facebook, Twitter, Mail, Phone, MapPin } from 'lucide-react';
-
-// const Footer = () => {
-//   const currentYear = new Date().getFullYear();
-
-//   return (
-//     <footer className="bg-charcoal text-white pt-16 pb-8">
-//       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-//         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-white/10">
-
-//           {/* Brand */}
-//           <div className="lg:col-span-1">
-//             <div className="flex items-center gap-3 mb-4">
-//               <div className="w-10 h-10">
-//                 <svg viewBox="0 0 100 80" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
-//                   <rect x="20" y="20" width="60" height="10" fill="#F5F5DC"/>
-//                   <rect x="30" y="10" width="40" height="12" fill="#F5F5DC"/>
-//                   <rect x="30" y="30" width="3" height="28" fill="#F5F5DC"/>
-//                   <rect x="67" y="30" width="3" height="28" fill="#F5F5DC"/>
-//                   <rect x="30" y="55" width="40" height="3" fill="#F5F5DC"/>
-//                 </svg>
-//               </div>
-//               <div>
-//                 <span className="font-serif text-xl font-bold tracking-wider text-beige block leading-none">Caballero</span>
-//                 <span className="text-[9px] tracking-[0.3em] uppercase text-brown font-medium">Casual</span>
-//               </div>
-//             </div>
-//             <p className="text-white/60 text-sm leading-relaxed mb-6">
-//               Redefining menswear with timeless elegance. Crafted for the modern gentleman who values quality and style.
-//             </p>
-//             <div className="flex gap-3">
-//               {[
-//                 { Icon: Instagram, href: '#', id: 'footer-instagram' },
-//                 { Icon: Facebook, href: '#', id: 'footer-facebook' },
-//                 { Icon: Twitter, href: '#', id: 'footer-twitter' },
-//               ].map(({ Icon, href, id }) => (
-//                 <a
-//                   key={id}
-//                   id={id}
-//                   href={href}
-//                   className="w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-white/60 hover:text-white hover:border-brown hover:bg-brown/10 transition-all duration-300"
-//                 >
-//                   <Icon size={15} />
-//                 </a>
-//               ))}
-//             </div>
-//           </div>
-
-//           {/* Quick Links */}
-//           <div>
-//             <h4 className="text-sm tracking-widest uppercase font-medium text-beige mb-5">Quick Links</h4>
-//             <ul className="space-y-3">
-//               {['Home', 'Shop', 'About', 'Contact'].map((item) => (
-//                 <li key={item}>
-//                   <Link
-//                     to={item === 'Home' ? '/' : `/${item.toLowerCase()}`}
-//                     onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-//                     className="text-white/60 text-sm hover:text-white hover:translate-x-1 transition-all duration-300 inline-flex items-center gap-2"
-//                   >
-//                     <span className="w-4 h-px bg-brown/50 group-hover:bg-brown transition-colors" />
-//                     {item}
-//                   </Link>
-//                 </li>
-//               ))}
-//             </ul>
-//           </div>
-
-//           {/* Categories */}
-//           <div>
-//             <h4 className="text-sm tracking-widest uppercase font-medium text-beige mb-5">Categories</h4>
-//             <ul className="space-y-3">
-//               {['Formal Pants', 'T-Shirts', 'Shirts', 'Blazers', 'Kurta', 'Track Pants'].map((cat) => (
-//                 <li key={cat}>
-//                   <Link
-//                     to="/shop"
-//                     onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-//                     className="text-white/60 text-sm hover:text-white transition-colors duration-300"
-//                   >
-//                     {cat}
-//                   </Link>
-//                 </li>
-//               ))}
-//             </ul>
-//           </div>
-
-//           {/* Contact */}
-//           <div>
-//             <h4 className="text-sm tracking-widest uppercase font-medium text-beige mb-5">Contact</h4>
-//             <ul className="space-y-4">
-//               <li className="flex items-start gap-3">
-//                 <MapPin size={15} className="text-brown mt-0.5 shrink-0" />
-//                 <span className="text-white/60 text-sm">123 Fashion Street, Mumbai, Maharashtra 400001</span>
-//               </li>
-//               <li className="flex items-center gap-3">
-//                 <Phone size={15} className="text-brown shrink-0" />
-//                 <a href="tel:+919876543210" className="text-white/60 text-sm hover:text-white transition-colors">+91 98765 43210</a>
-//               </li>
-//               <li className="flex items-center gap-3">
-//                 <Mail size={15} className="text-brown shrink-0" />
-//                 <a href="mailto:hello@caballerocasual.com" className="text-white/60 text-sm hover:text-white transition-colors">hello@caballerocasual.com</a>
-//               </li>
-//             </ul>
-//           </div>
-//         </div>
-
-//         {/* Bottom Bar */}
-//         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-//           <p className="text-white/40 text-xs">
-//             © {currentYear} Caballero Casual. All rights reserved.
-//           </p>
-//           <div className="flex gap-4 text-xs text-white/40">
-//             <a href="#" className="hover:text-white transition-colors">Privacy Policy</a>
-//             <span>·</span>
-//             <a href="#" className="hover:text-white transition-colors">Terms of Service</a>
-//             <span>·</span>
-//             <Link to="/admin-portal" className="hover:text-white transition-colors">Admin</Link>
-//           </div>
-//         </div>
-//       </div>
-//     </footer>
-//   );
-// };
-
-// export default Footer;
-
-
-// Footer.jsx
-// import { Link } from 'react-router-dom';
-// import { Instagram, Facebook, Twitter, Mail, Phone, MapPin } from 'lucide-react';
-
-// const Footer = () => {
-//   const currentYear = new Date().getFullYear();
-
-//   return (
-//     <footer className="relative bg-charcoal text-white pt-16 pb-6 overflow-hidden">
-//       {/* ========== CREATIVE ANIMATED BACKGROUND ========== */}
-//       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-//         {/* Animated gradient overlay (shifts slowly) */}
-//         <div className="absolute inset-0 bg-gradient-to-r from-charcoal via-gray-800 to-charcoal animate-gradient opacity-70" />
-        
-//         {/* Floating glowing orbs */}
-//         <div className="absolute top-10 left-10 w-72 h-72 rounded-full bg-amber-500/5 blur-3xl animate-float-slow" />
-//         <div className="absolute bottom-20 right-10 w-96 h-96 rounded-full bg-amber-600/5 blur-3xl animate-float-delayed" />
-//         <div className="absolute top-1/3 left-1/2 w-60 h-60 rounded-full bg-amber-400/5 blur-2xl animate-pulse-slow" />
-        
-//         {/* Subtle pattern overlay (like fine fabric texture) */}
-//         <div 
-//           className="absolute inset-0 opacity-10"
-//           style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, #c7a55b 1px, transparent 1px)', backgroundSize: '24px 24px' }}
-//         />
-//       </div>
-
-//       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-//         {/* Main footer grid (unchanged) */}
-//         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-white/10">
-//           {/* Brand */}
-//           <div className="lg:col-span-1">
-//             <div className="flex items-center gap-3 mb-4">
-//               <div className="w-10 h-10">
-//                 <svg viewBox="0 0 100 80" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
-//                   <rect x="20" y="20" width="60" height="10" fill="#F5F5DC"/>
-//                   <rect x="30" y="10" width="40" height="12" fill="#F5F5DC"/>
-//                   <rect x="30" y="30" width="3" height="28" fill="#F5F5DC"/>
-//                   <rect x="67" y="30" width="3" height="28" fill="#F5F5DC"/>
-//                   <rect x="30" y="55" width="40" height="3" fill="#F5F5DC"/>
-//                 </svg>
-//               </div>
-//               <div>
-//                 <span className="font-serif text-xl font-bold tracking-wider text-beige block leading-none">Caballero</span>
-//                 <span className="text-[9px] tracking-[0.3em] uppercase text-brown font-medium">Casual</span>
-//               </div>
-//             </div>
-//             <p className="text-white/60 text-sm leading-relaxed mb-6">
-//               Redefining menswear with timeless elegance. Crafted for the modern gentleman who values quality and style.
-//             </p>
-//             <div className="flex gap-3">
-//               {[
-//                 { Icon: Instagram, href: '#', id: 'footer-instagram' },
-//                 { Icon: Facebook, href: '#', id: 'footer-facebook' },
-//                 { Icon: Twitter, href: '#', id: 'footer-twitter' },
-//               ].map(({ Icon, href, id }) => (
-//                 <a
-//                   key={id}
-//                   id={id}
-//                   href={href}
-//                   className="w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-white/60 hover:text-white hover:border-brown hover:bg-brown/10 transition-all duration-300"
-//                 >
-//                   <Icon size={15} />
-//                 </a>
-//               ))}
-//             </div>
-//           </div>
-
-//           {/* Quick Links */}
-//           <div>
-//             <h4 className="text-sm tracking-widest uppercase font-medium text-beige mb-5">Quick Links</h4>
-//             <ul className="space-y-3">
-//               {['Home', 'Shop', 'About', 'Contact'].map((item) => (
-//                 <li key={item}>
-//                   <Link
-//                     to={item === 'Home' ? '/' : `/${item.toLowerCase()}`}
-//                     onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-//                     className="text-white/60 text-sm hover:text-white hover:translate-x-1 transition-all duration-300 inline-flex items-center gap-2"
-//                   >
-//                     <span className="w-4 h-px bg-brown/50 group-hover:bg-brown transition-colors" />
-//                     {item}
-//                   </Link>
-//                 </li>
-//               ))}
-//             </ul>
-//           </div>
-
-//           {/* Categories */}
-//           <div>
-//             <h4 className="text-sm tracking-widest uppercase font-medium text-beige mb-5">Categories</h4>
-//             <ul className="space-y-3">
-//               {['Formal Pants', 'T-Shirts', 'Shirts', 'Blazers', 'Kurta', 'Track Pants'].map((cat) => (
-//                 <li key={cat}>
-//                   <Link
-//                     to="/shop"
-//                     onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-//                     className="text-white/60 text-sm hover:text-white transition-colors duration-300"
-//                   >
-//                     {cat}
-//                   </Link>
-//                 </li>
-//               ))}
-//             </ul>
-//           </div>
-
-//           {/* Contact */}
-//           <div>
-//             <h4 className="text-sm tracking-widest uppercase font-medium text-beige mb-5">Contact</h4>
-//             <ul className="space-y-4">
-//               <li className="flex items-start gap-3">
-//                 <MapPin size={15} className="text-brown mt-0.5 shrink-0" />
-//                 <span className="text-white/60 text-sm">123 Fashion Street, Mumbai, Maharashtra 400001</span>
-//               </li>
-//               <li className="flex items-center gap-3">
-//                 <Phone size={15} className="text-brown shrink-0" />
-//                 <a href="tel:+919876543210" className="text-white/60 text-sm hover:text-white transition-colors">+91 98765 43210</a>
-//               </li>
-//               <li className="flex items-center gap-3">
-//                 <Mail size={15} className="text-brown shrink-0" />
-//                 <a href="mailto:hello@caballerocasual.com" className="text-white/60 text-sm hover:text-white transition-colors">hello@caballerocasual.com</a>
-//               </li>
-//             </ul>
-//           </div>
-//         </div>
-
-//         {/* Bottom Bar – Admin removed, added design credit centered */}
-//         <div className="pt-8 flex flex-col items-center gap-3">
-//           <p className="text-white/40 text-xs text-center">
-//             © {currentYear} Caballero Casual. All rights reserved.
-//           </p>
-          
-//           {/* New: Design & Development Credit (bottom center) */}
-//           <p className="text-white/30 text-[11px] tracking-wide font-light">
-//             Design and Developed by <span className="text-amber-400/70 font-medium">Logic Minds by Pari</span>
-//           </p>
-          
-//           <div className="flex gap-4 text-xs text-white/40">
-//             <a href="#" className="hover:text-white transition-colors">Privacy Policy</a>
-//             <span>·</span>
-//             <a href="#" className="hover:text-white transition-colors">Terms of Service</a>
-//             {/* Admin link removed entirely */}
-//           </div>
-//         </div>
-//       </div>
-
-//       {/* Keyframe animations – add to your global CSS or keep here using style tag */}
-//       <style>{`
-//         @keyframes gradientShift {
-//           0% { background-position: 0% 50%; }
-//           50% { background-position: 100% 50%; }
-//           100% { background-position: 0% 50%; }
-//         }
-//         .animate-gradient {
-//           background-size: 200% 200%;
-//           animation: gradientShift 12s ease infinite;
-//         }
-//         @keyframes floatSlow {
-//           0% { transform: translate(0, 0) scale(1); }
-//           50% { transform: translate(30px, -20px) scale(1.05); }
-//           100% { transform: translate(0, 0) scale(1); }
-//         }
-//         .animate-float-slow {
-//           animation: floatSlow 14s ease-in-out infinite;
-//         }
-//         .animate-float-delayed {
-//           animation: floatSlow 18s ease-in-out infinite reverse;
-//         }
-//         @keyframes pulseSlow {
-//           0%, 100% { opacity: 0.3; transform: scale(1); }
-//           50% { opacity: 0.6; transform: scale(1.1); }
-//         }
-//         .animate-pulse-slow {
-//           animation: pulseSlow 8s ease-in-out infinite;
-//         }
-//       `}</style>
-//     </footer>
-//   );
-// };
-
-// export default Footer;
-
-// Footer.jsx
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Instagram, Facebook, Twitter, Mail, Phone, MapPin } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowRight, ArrowUp, ArrowUpRight, Instagram, Facebook, Mail, Phone, MapPin, ShieldCheck, Truck, RotateCcw, Scissors } from 'lucide-react';
+import { apiFetch } from '../lib/api';
+import { COLLECTIONS } from '../lib/catalog';
+import { EDITORIAL, unsplash } from '../lib/images';
+import { EASE, Logo, Reveal, Spinner } from './ui';
 
-const Footer = () => {
-  const currentYear = new Date().getFullYear();
+// ─── Newsletter card ───────────────────────────────────────────────────────
+const Newsletter = () => {
+  const [email, setEmail] = useState('');
+  const [state, setState] = useState({ status: 'idle', message: '' });
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setState({ status: 'error', message: 'Please enter a valid email address.' });
+      return;
+    }
+    setState({ status: 'loading', message: '' });
+    try {
+      const res = await apiFetch('/newsletter', { method: 'POST', body: { email } });
+      if (res.success) {
+        setState({ status: 'done', message: res.message || 'Welcome to the Caballero circle.' });
+        setEmail('');
+      } else setState({ status: 'error', message: res.message || 'Please try again.' });
+    } catch {
+      setState({ status: 'error', message: 'We could not reach the server. Please try again.' });
+    }
+  };
 
   return (
-    <footer className="relative bg-charcoal text-white pt-16 pb-6 overflow-hidden">
-      {/* ========== CREATIVE ANIMATED BACKGROUND (NOW VISIBLE) ========== */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {/* Animated gradient – subtle shift */}
-        <div className="absolute inset-0 bg-gradient-to-r from-charcoal via-gray-800/50 to-charcoal animate-gradient" />
-        
-        {/* Floating orbs – increased opacity and blur for visible glow */}
-        <div className="absolute top-10 left-10 w-72 h-72 rounded-full bg-amber-500/15 blur-3xl animate-float-slow" />
-        <div className="absolute bottom-20 right-10 w-96 h-96 rounded-full bg-amber-600/15 blur-3xl animate-float-delayed" />
-        <div className="absolute top-1/3 left-1/2 w-60 h-60 rounded-full bg-amber-400/15 blur-2xl animate-pulse-slow" />
-        
-        {/* Subtle fabric-like pattern */}
-        <div 
-          className="absolute inset-0 opacity-20"
-          style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, #c7a55b 1px, transparent 1px)', backgroundSize: '24px 24px' }}
-        />
+    <Reveal>
+      <section aria-labelledby="newsletter-title" className="grid overflow-hidden rounded-[28px] bg-[#1d1a17] ring-1 ring-ivory/10 md:grid-cols-[0.9fr_1.4fr]">
+        <div className="relative hidden min-h-[260px] md:block">
+          <img src={unsplash(EDITORIAL.atelier, 800)} alt="" loading="lazy" className="img-cover photo-grade" />
+          <div className="absolute inset-0 bg-gradient-to-r from-transparent to-[#1d1a17]" />
+        </div>
+        <div className="p-7 sm:p-10 lg:p-12">
+          <p className="text-[0.6rem] font-semibold uppercase tracking-[0.3em] text-champagne">The Caballero Letter</p>
+          <h2 id="newsletter-title" className="mt-3 font-display text-[2rem] leading-[1.05] text-ivory sm:text-[2.6rem]">
+            First access. <span className="italic text-champagne">Quiet privileges.</span>
+          </h2>
+          <p className="mt-3 max-w-md text-sm leading-relaxed text-ivory/60">New collections, private previews and style notes — sent rarely, written carefully.</p>
+          <form onSubmit={submit} noValidate className="mt-7">
+            <label htmlFor="newsletter-email" className="sr-only">Email address</label>
+            <div className="flex flex-col gap-3 sm:flex-row md:flex-col lg:flex-row">
+              <input
+                id="newsletter-email"
+                type="email"
+                value={email}
+                onChange={(e) => { setEmail(e.target.value); if (state.status === 'error') setState({ status: 'idle', message: '' }); }}
+                placeholder="Your email address"
+                className="h-[3.25rem] w-full min-w-0 rounded-full sm:flex-1 border border-ivory/20 bg-ivory/[0.06] px-6 text-[0.95rem] text-ivory placeholder:text-ivory/40 transition-colors focus:border-champagne focus:outline-none"
+              />
+              <button type="submit" disabled={state.status === 'loading'} className="btn group bg-champagne text-espresso hover:bg-ivory">
+                {state.status === 'loading' ? <Spinner /> : <>Subscribe <ArrowRight size={14} className="transition-transform duration-500 group-hover:translate-x-1" /></>}
+              </button>
+            </div>
+            <p className={`mt-3 min-h-[1.25rem] pl-2 text-xs ${state.status === 'error' ? 'text-champagne' : 'text-ivory/60'}`} role="status">{state.message}</p>
+          </form>
+        </div>
+      </section>
+    </Reveal>
+  );
+};
+
+// Link with a sliding arrow on hover.
+const FooterLink = ({ to, children }) => (
+  <Link to={to} className="group inline-flex items-center gap-1.5 text-sm text-ivory/60 transition-colors duration-300 hover:text-ivory">
+    <span className="relative">
+      {children}
+      <span className="absolute -bottom-0.5 left-0 h-px w-full origin-right scale-x-0 bg-champagne transition-transform duration-500 ease-lux group-hover:origin-left group-hover:scale-x-100" />
+    </span>
+    <ArrowUpRight size={12} className="-translate-x-1 opacity-0 transition-all duration-500 group-hover:translate-x-0 group-hover:opacity-100" />
+  </Link>
+);
+
+const PROMISES = [
+  { Icon: Truck, t: 'Free shipping', d: 'On orders over ₹1,999' },
+  { Icon: RotateCcw, t: '30-day returns', d: 'Easy, no questions asked' },
+  { Icon: ShieldCheck, t: 'Secure checkout', d: 'Payments by Razorpay' },
+  { Icon: Scissors, t: 'Crafted in India', d: 'Designed in Surat' },
+];
+
+const Footer = () => {
+  const year = new Date().getFullYear();
+  const reduce = useReducedMotion();
+  const cols = [
+    { title: 'Shop', links: [{ to: '/shop', label: 'All products' }, { to: '/shop?sort=newest', label: 'New arrivals' }, ...COLLECTIONS.slice(1, 5).map((c) => ({ to: `/shop?collection=${c.key}`, label: c.title }))] },
+    { title: 'Client Care', links: [{ to: '/account', label: 'My account' }, { to: '/account?tab=orders', label: 'Order history' }, { to: '/wishlist', label: 'Wishlist' }, { to: '/contact', label: 'Contact us' }] },
+    { title: 'The House', links: [{ to: '/about', label: 'Our story' }, { to: '/privacy-policy', label: 'Privacy policy' }, { to: '/terms-of-service', label: 'Terms of service' }] },
+  ];
+  const toTop = () => window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+
+  return (
+    <footer className="relative overflow-hidden bg-espresso text-ivory">
+      {/* Promise strip */}
+      <div className="border-b border-ivory/10">
+        <ul className="frame grid grid-cols-2 gap-x-4 gap-y-6 py-8 lg:grid-cols-4">
+          {PROMISES.map(({ Icon, t, d }, i) => (
+            <Reveal as="li" key={t} delay={i * 0.06} className="flex items-center gap-3.5">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-champagne/40 text-champagne"><Icon size={17} strokeWidth={1.5} /></span>
+              <span>
+                <span className="block text-[0.66rem] font-semibold uppercase tracking-[0.2em]">{t}</span>
+                <span className="mt-0.5 block text-xs text-ivory/50">{d}</span>
+              </span>
+            </Reveal>
+          ))}
+        </ul>
       </div>
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Main footer grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-white/10">
-          {/* Brand */}
-          <div className="lg:col-span-1">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10">
-                <svg viewBox="0 0 100 80" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
-                  <rect x="20" y="20" width="60" height="10" fill="#F5F5DC"/>
-                  <rect x="30" y="10" width="40" height="12" fill="#F5F5DC"/>
-                  <rect x="30" y="30" width="3" height="28" fill="#F5F5DC"/>
-                  <rect x="67" y="30" width="3" height="28" fill="#F5F5DC"/>
-                  <rect x="30" y="55" width="40" height="3" fill="#F5F5DC"/>
-                </svg>
-              </div>
-              <div>
-                <span className="font-serif text-xl font-bold tracking-wider text-beige block leading-none">Caballero</span>
-                <span className="text-[9px] tracking-[0.3em] uppercase text-brown font-medium">Casual</span>
-              </div>
-            </div>
-            <p className="text-white/60 text-sm leading-relaxed mb-6">
-              Redefining menswear with timeless elegance. Crafted for the modern gentleman who values quality and style.
-            </p>
-            <div className="flex gap-3">
-              {[
-                { Icon: Instagram, href: 'www.instagram.com', id: 'footer-instagram' },
-                { Icon: Facebook, href: 'www.facebook.com', id: 'footer-facebook' },
-                { Icon: Twitter, href: 'www.twitter.com', id: 'footer-twitter' },
-              ].map(({ Icon, href, id }) => (
-                <a
-                  key={id}
-                  id={id}
-                  href={href}
-                  className="w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-white/60 hover:text-white hover:border-brown hover:bg-brown/10 transition-all duration-300"
-                >
-                  <Icon size={15} />
-                </a>
-              ))}
-            </div>
-          </div>
+      <div className="frame pt-12 lg:pt-14">
+        <Newsletter />
+      </div>
 
-          {/* Quick Links */}
-          <div>
-            <h4 className="text-sm tracking-widest uppercase font-medium text-beige mb-5">Quick Links</h4>
-            <ul className="space-y-3">
-              {['Home', 'Shop', 'About', 'Contact'].map((item) => (
-                <li key={item}>
-                  <Link
-                    to={item === 'Home' ? '/' : `/${item.toLowerCase()}`}
-                    onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                    className="text-white/60 text-sm hover:text-white hover:translate-x-1 transition-all duration-300 inline-flex items-center gap-2"
-                  >
-                    <span className="w-4 h-px bg-brown/50 group-hover:bg-brown transition-colors" />
-                    {item}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Categories */}
-          <div>
-            <h4 className="text-sm tracking-widest uppercase font-medium text-beige mb-5">Categories</h4>
-            <ul className="space-y-3">
-              {['Formal Pants', 'T-Shirts', 'Shirts', 'Blazers', 'Kurta', 'Track Pants'].map((cat) => (
-                <li key={cat}>
-                  <Link
-                    to="/shop"
-                    onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                    className="text-white/60 text-sm hover:text-white transition-colors duration-300"
-                  >
-                    {cat}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Contact */}
-          <div>
-            <h4 className="text-sm tracking-widest uppercase font-medium text-beige mb-5">Contact</h4>
-            <ul className="space-y-4">
-              <li className="flex items-start gap-3">
-                <MapPin size={15} className="text-brown mt-0.5 shrink-0" />
-                <span className="text-white/60 text-sm">123 Fashion Street, Mumbai, Maharashtra 400001</span>
-              </li>
-              <li className="flex items-center gap-3">
-                <Phone size={15} className="text-brown shrink-0" />
-                <a href="tel:+919876543210" className="text-white/60 text-sm hover:text-white transition-colors">+91 98765 43210</a>
-              </li>
-              <li className="flex items-center gap-3">
-                <Mail size={15} className="text-brown shrink-0" />
-                <a href="mailto:hello@caballerocasual.com" className="text-white/60 text-sm hover:text-white transition-colors">hello@caballerocasual.com</a>
-              </li>
-            </ul>
+      {/* Main grid */}
+      <div className="frame grid grid-cols-2 gap-x-6 gap-y-10 py-12 sm:grid-cols-3 lg:grid-cols-12 lg:gap-x-8 lg:py-14">
+        <div className="col-span-2 sm:col-span-3 lg:col-span-3">
+          <Logo light />
+          <p className="mt-5 max-w-xs text-sm leading-relaxed text-ivory/55">Refined essentials for the modern man. Designed with restraint, made to be lived in.</p>
+          <div className="mt-6 flex gap-2">
+            {[{ Icon: Instagram, href: 'https://www.instagram.com', label: 'Instagram' }, { Icon: Facebook, href: 'https://www.facebook.com', label: 'Facebook' }, { Icon: Mail, href: 'mailto:hello@caballerocasual.com', label: 'Email us' }].map(({ Icon, href, label }) => (
+              <a
+                key={label}
+                href={href}
+                target={href.startsWith('http') ? '_blank' : undefined}
+                rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                aria-label={label}
+                className="grid h-11 w-11 place-items-center rounded-full border border-ivory/20 text-ivory/75 transition-all duration-500 ease-lux hover:-translate-y-1 hover:border-champagne hover:bg-champagne hover:text-espresso"
+              >
+                <Icon size={16} strokeWidth={1.5} />
+              </a>
+            ))}
           </div>
         </div>
 
-        {/* ========== BOTTOM BAR – NEW LAYOUT ========== */}
-        <div className="pt-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          {/* Left: Copyright */}
-          <p className="text-white/40 text-xs text-center md:text-left">
-            © {currentYear} Caballero Casual. All rights reserved.
-          </p>
+        {cols.map((col) => (
+          <nav key={col.title} aria-label={col.title} className="lg:col-span-2">
+            <p className="text-[0.62rem] font-semibold uppercase tracking-[0.26em] text-champagne">{col.title}</p>
+            <ul className="mt-5 space-y-3">
+              {col.links.map((l) => <li key={l.label}><FooterLink to={l.to}>{l.label}</FooterLink></li>)}
+            </ul>
+          </nav>
+        ))}
 
-          {/* Center: Design Credit */}
-          <p className="text-gray-500 text-[11px] tracking-wide font-light text-center">
-            Design and Developed by{' '}
-            <a href="https://logicmindsbyparii.com" target="_blank" rel="noopener noreferrer" className="text-amber-600 font-medium hover:text-amber-700 hover:underline transition-all duration-300">
-              Logic Minds by Parii
-            </a>
-          </p>
-
-          {/* Right: Privacy & Terms (working links) */}
-          <div className="flex gap-4 text-xs text-white/40 justify-center md:justify-end">
-            <Link to="/privacy-policy" className="hover:text-white transition-colors">Privacy Policy</Link>
-            <span>·</span>
-            <Link to="/terms-of-service" className="hover:text-white transition-colors">Terms of Services</Link>
-          </div>
+        <div className="col-span-2 sm:col-span-3 lg:col-span-3">
+          <p className="text-[0.62rem] font-semibold uppercase tracking-[0.26em] text-champagne">Visit &amp; Talk</p>
+          <ul className="mt-5 space-y-3.5 text-sm text-ivory/60">
+            <li className="flex gap-2.5"><MapPin size={15} strokeWidth={1.4} className="mt-0.5 shrink-0 text-champagne" /><span>123 Fashion Street, Ring Road, Surat, Gujarat 395007</span></li>
+            <li><a href="tel:+919876543210" className="flex gap-2.5 transition-colors hover:text-ivory"><Phone size={15} strokeWidth={1.4} className="shrink-0 text-champagne" />+91 98765 43210</a></li>
+            <li><a href="mailto:hello@caballerocasual.com" className="flex gap-2.5 transition-colors hover:text-ivory"><Mail size={15} strokeWidth={1.4} className="shrink-0 text-champagne" />hello@caballerocasual.com</a></li>
+          </ul>
         </div>
       </div>
 
-      {/* CSS Animations – now fully visible */}
-      <style>{`
-        @keyframes gradientShift {
-          0% { background-position: 0% 50%; }
-          50% { background-position: 100% 50%; }
-          100% { background-position: 0% 50%; }
-        }
-        .animate-gradient {
-          background-size: 200% 200%;
-          animation: gradientShift 12s ease infinite;
-        }
-        @keyframes floatSlow {
-          0% { transform: translate(0, 0) scale(1); }
-          50% { transform: translate(30px, -20px) scale(1.05); }
-          100% { transform: translate(0, 0) scale(1); }
-        }
-        .animate-float-slow {
-          animation: floatSlow 14s ease-in-out infinite;
-        }
-        .animate-float-delayed {
-          animation: floatSlow 18s ease-in-out infinite reverse;
-        }
-        @keyframes pulseSlow {
-          0%, 100% { opacity: 0.4; transform: scale(1); }
-          50% { opacity: 0.8; transform: scale(1.1); }
-        }
-        .animate-pulse-slow {
-          animation: pulseSlow 8s ease-in-out infinite;
-        }
-      `}</style>
+      {/* Wordmark */}
+      <div className="frame overflow-hidden pb-2 pt-4 sm:pb-0" aria-hidden="true">
+        <motion.p
+          className="select-none whitespace-nowrap bg-gradient-to-b from-champagne/55 to-champagne/[0.12] bg-clip-text text-center font-display leading-[0.95] sm:leading-[0.8] text-transparent"
+          style={{ fontSize: 'min(19vw, 13.5rem)', letterSpacing: '-0.02em' }}
+          initial={reduce ? false : { y: '60%', opacity: 0 }}
+          whileInView={{ y: '0%', opacity: 1 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 1.3, ease: EASE }}
+        >
+          Caballero
+        </motion.p>
+      </div>
+
+      {/* Bottom bar */}
+      <div className="border-t border-ivory/10">
+        <div className="frame flex flex-col items-center gap-4 py-6 text-[0.72rem] text-ivory/45 sm:flex-row sm:justify-between">
+          <p>© {year} Caballero Casual. All rights reserved.</p>
+          <p>
+            Designed &amp; developed by{' '}
+            <a href="https://logicmindsbyparii.com" target="_blank" rel="noopener noreferrer" className="text-champagne/85 transition-colors hover:text-champagne">Logic Minds by Parii</a>
+          </p>
+          <button type="button" onClick={toTop} className="group flex items-center gap-2 text-[0.62rem] font-semibold uppercase tracking-[0.22em] text-ivory/70 transition-colors hover:text-ivory">
+            Back to top
+            <span className="grid h-9 w-9 place-items-center rounded-full border border-ivory/20 transition-all duration-500 group-hover:-translate-y-1 group-hover:border-champagne group-hover:bg-champagne group-hover:text-espresso">
+              <ArrowUp size={14} strokeWidth={1.6} />
+            </span>
+          </button>
+        </div>
+      </div>
     </footer>
   );
 };

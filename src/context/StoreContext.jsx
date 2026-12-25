@@ -1,151 +1,221 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { API_URL, apiFetch, TOKEN_KEYS, ADMIN_EXPIRED_EVENT } from '../lib/api';
+import { shippingFor, priceFor } from '../lib/catalog';
 
 const StoreContext = createContext(null);
 
-export const StoreProvider = ({ children }) => {
-  // ─── INITIAL DATA ────────────────────────────────────────────────────────
-  const initialProducts = [
-    { id: 1, name: "Premium Silk Kurta", category: "Kurta", price: 2999, mrp: 4500, stock: 10, badge: "New", image: "https://images.unsplash.com/photo-1597910037310-7dd8ddb93e24?auto=format&fit=crop&q=80&w=800" },
-    { id: 2, name: "Formal Slim Fit Pants", category: "Formal Pants", price: 1899, mrp: 2800, stock: 15, badge: "Classic", image: "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&q=80&w=800" },
-    { id: 3, name: "Navy Royal Blazer", category: "Blazers", price: 5499, mrp: 7500, stock: 5, badge: "Luxury", image: "https://images.unsplash.com/photo-1594932224828-b4b059b6f68e?auto=format&fit=crop&q=80&w=800" },
-    { id: 4, name: "Cotton Casual Shirt", category: "Shirt", price: 1299, mrp: 1999, stock: 20, badge: "Trending", image: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&q=80&w=800" },
-    { id: 5, name: "Classic White Tshirt", category: "Tshirt", price: 799, mrp: 1200, stock: 25, badge: "Essential", image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&q=80&w=800" },
-    { id: 6, name: "Athletic Track Pants", category: "Track Pants", price: 1100, mrp: 1600, stock: 12, badge: "Active", image: "https://images.unsplash.com/photo-1515434126000-961d90ff09db?auto=format&fit=crop&q=80&w=800" }
-  ];
-  const API_URL = 'http://localhost:5000/api';
+const read = (key, fallback) => {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+};
 
-  // ─── STATES ──────────────────────────────────────────────────────────────
+// Cart lines are unique per product + size + colour.
+const lineKey = (id, size, color) => [id, size || '', color || ''].join('::');
+
+export const StoreProvider = ({ children }) => {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(() => localStorage.getItem('caballero_admin_auth') === 'true');
-  
+  const [productsError, setProductsError] = useState('');
+  // Signed-in state only counts with a server-issued token. Sessions saved by
+  // older versions of the site (no token) are cleared, so they sign in again.
+  const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(() => {
+    localStorage.removeItem('caballero_admin_auth');
+    return !!localStorage.getItem(TOKEN_KEYS.admin);
+  });
   const [user, setUser] = useState(() => {
-    const saved = localStorage.getItem('caballero_user');
-    return saved ? JSON.parse(saved) : null;
+    if (localStorage.getItem(TOKEN_KEYS.user)) return read('caballero_user', null);
+    localStorage.removeItem('caballero_user');
+    return null;
   });
-
-  const [cart, setCart] = useState(() => {
-    const stored = localStorage.getItem('caballero_cart');
-    return stored ? JSON.parse(stored) : [];
-  });
-
+  const [cart, setCart] = useState(() =>
+    read('caballero_cart', []).map((item) => ({ ...item, lineId: item.lineId || lineKey(item.id, item.size, item.color) }))
+  );
+  const [wishlist, setWishlist] = useState(() => read('caballero_wishlist', []));
   const [quickViewProduct, setQuickViewProduct] = useState(null);
-  const [wishlist, setWishlist] = useState(() => {
-    const saved = localStorage.getItem('caballero_wishlist');
-    return saved ? JSON.parse(saved) : [];
-  });
+  const [cartOpen, setCartOpen] = useState(false);
+  const [toast, setToast] = useState(null);
+  const [addresses, setAddresses] = useState([]);
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const [availableCoupons, setAvailableCoupons] = useState([]);
+  const toastTimer = useRef(null);
+  const lastFetch = useRef(0);
 
-  // ─── PERSISTENCE ─────────────────────────────────────────────────────────
+  // ─── FEEDBACK ────────────────────────────────────────────────────────────
+  const notify = useCallback((message, tone = 'default') => {
+    clearTimeout(toastTimer.current);
+    setToast({ message, tone, key: Date.now() });
+    toastTimer.current = setTimeout(() => setToast(null), 2600);
+  }, []);
+
+  // ─── PRODUCTS ────────────────────────────────────────────────────────────
   const fetchProducts = useCallback(async () => {
-    setLoading(true);
     try {
-      const res = await fetch(`${API_URL}/products`);
-      const data = await res.json();
+      const data = await apiFetch('/products');
       if (data.success) {
         setProducts(data.data);
+        setProductsError('');
       } else {
-        setProducts(initialProducts);
+        setProductsError('We could not load the collection.');
       }
-    } catch (err) {
-      console.error('Fetch error:', err);
-      setProducts(initialProducts);
+    } catch {
+      setProductsError('The store is temporarily unavailable. Please try again shortly.');
     }
+    lastFetch.current = Date.now();
     setLoading(false);
   }, []);
 
-  useEffect(() => { fetchProducts(); }, [fetchProducts]);
+  const fetchAvailableCoupons = useCallback(async () => {
+    try {
+      const data = await apiFetch('/coupons');
+      if (data.success) setAvailableCoupons(data.data);
+    } catch { /* coupons are optional */ }
+  }, []);
 
   useEffect(() => {
-    localStorage.setItem('caballero_cart', JSON.stringify(cart));
-  }, [cart]);
+    // Initial catalogue load; state is only set after the request resolves.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchProducts();
+    fetchAvailableCoupons();
+  }, [fetchProducts, fetchAvailableCoupons]);
 
+  // Refresh when the shopper returns to the tab (replaces 5-second polling).
   useEffect(() => {
-    localStorage.setItem('caballero_wishlist', JSON.stringify(wishlist));
-  }, [wishlist]);
+    const onVisible = () => {
+      if (document.visibilityState === 'visible' && Date.now() - lastFetch.current > 30000) {
+        fetchProducts();
+        fetchAvailableCoupons();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [fetchProducts, fetchAvailableCoupons]);
 
-  // Polling for real-time updates (every 5 seconds for near-instant feel)
-  useEffect(() => {
-    const interval = setInterval(() => {
-      fetchProducts();
-      fetchAvailableCoupons();
-    }, 5000); // 5 seconds
-    return () => clearInterval(interval);
-  }, [fetchProducts]);
+  useEffect(() => { localStorage.setItem('caballero_cart', JSON.stringify(cart)); }, [cart]);
+  useEffect(() => { localStorage.setItem('caballero_wishlist', JSON.stringify(wishlist)); }, [wishlist]);
 
-  // ─── AUTHENTICATION (WITH CART CLEARING LOGIC) ───────────────────────────
-  
-  const adminLogin = (username, password) => {
-    if (username === 'caballero_admin' && password === 'Caballero@2025') {
-      setIsAdminLoggedIn(true);
-      localStorage.setItem('caballero_admin_auth', 'true');
-      return { success: true };
+  // ─── ADMIN AUTH (checked by the server) ──────────────────────────────────
+  const adminLogin = async (username, password) => {
+    try {
+      const data = await apiFetch('/admin/login', { method: 'POST', body: { username, password } });
+      if (data.success && data.token) {
+        localStorage.setItem(TOKEN_KEYS.admin, data.token);
+        setIsAdminLoggedIn(true);
+        return { success: true };
+      }
+      return { success: false, message: data.message || 'Invalid Admin Credentials.' };
+    } catch {
+      return { success: false, message: 'We could not reach the server. Please try again.' };
     }
-    return { success: false, message: 'Invalid Admin Credentials.' };
   };
 
-  const adminLogout = () => {
+  const adminLogout = useCallback(() => {
     setIsAdminLoggedIn(false);
-    localStorage.removeItem('caballero_admin_auth');
+    localStorage.removeItem(TOKEN_KEYS.admin);
+  }, []);
+
+  useEffect(() => {
+    window.addEventListener(ADMIN_EXPIRED_EVENT, adminLogout);
+    return () => window.removeEventListener(ADMIN_EXPIRED_EVENT, adminLogout);
+  }, [adminLogout]);
+
+  // ─── CUSTOMER AUTH ───────────────────────────────────────────────────────
+  const persistUser = (u, token) => {
+    setUser(u);
+    if (u) localStorage.setItem('caballero_user', JSON.stringify(u));
+    else localStorage.removeItem('caballero_user');
+    if (token) localStorage.setItem(TOKEN_KEYS.user, token);
+    else if (!u) localStorage.removeItem(TOKEN_KEYS.user);
   };
 
   const login = async (email, password) => {
     try {
-      const res = await fetch(`${API_URL}/auth/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-      });
-      const data = await res.json();
-      if (data.success) {
-        setUser(data.user);
-        localStorage.setItem('caballero_user', JSON.stringify(data.user));
-        return { success: true };
-      }
-      return { success: false, message: data.message };
-    } catch (err) {
-      return { success: false, message: 'Server error' };
+      const data = await apiFetch('/auth/login', { method: 'POST', body: { email, password } });
+      if (data.success) { persistUser(data.user, data.token); return { success: true }; }
+      return { success: false, message: data.message || 'Invalid email or password.' };
+    } catch {
+      return { success: false, message: 'We could not reach the server. Please try again.' };
     }
   };
 
   const signup = async (userData) => {
     try {
-      const res = await fetch(`${API_URL}/auth/signup`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(userData),
-      });
-      const data = await res.json();
-      if (data.success) {
-        setUser(data.user);
-        localStorage.setItem('caballero_user', JSON.stringify(data.user));
-        return { success: true };
-      }
+      const data = await apiFetch('/auth/signup', { method: 'POST', body: userData });
+      if (data.success) { persistUser(data.user, data.token); return { success: true }; }
+      return { success: false, message: data.message || 'Could not create your account.' };
+    } catch {
+      return { success: false, message: 'We could not reach the server. Please try again.' };
+    }
+  };
+
+  const logout = () => {
+    persistUser(null);
+    setCart([]);
+    setAddresses([]);
+    localStorage.removeItem('caballero_cart');
+  };
+
+  const updateProfile = async (updates) => {
+    if (!user) return { success: false, message: 'Please sign in.' };
+    try {
+      const data = await apiFetch(`/users/${user.id}`, { method: 'PUT', body: updates });
+      if (data.success) { persistUser({ ...user, ...data.user }); return { success: true }; }
       return { success: false, message: data.message };
-    } catch (err) {
+    } catch {
       return { success: false, message: 'Server error' };
     }
   };
 
-  // FIXED: This now clears the User AND the Cart
-  const logout = () => {
-    setUser(null);
-    setCart([]); // Reset Cart State
-    localStorage.removeItem('caballero_user');
-    localStorage.removeItem('caballero_cart'); // Clear Cart Storage
+  // ─── ADDRESSES ───────────────────────────────────────────────────────────
+  const fetchAddresses = useCallback(async () => {
+    if (!user) return [];
+    try {
+      const data = await apiFetch(`/users/${user.id}/addresses`);
+      if (data.success) { setAddresses(data.data); return data.data; }
+    } catch { /* ignore */ }
+    return [];
+  }, [user]);
+
+  useEffect(() => {
+    if (!user) return undefined;
+    let live = true;
+    apiFetch(`/users/${user.id}/addresses`)
+      .then((data) => { if (live && data.success) setAddresses(data.data); })
+      .catch(() => {});
+    return () => { live = false; };
+  }, [user]);
+
+  const saveAddress = async (address, addressId) => {
+    if (!user) return { success: false, message: 'Please sign in.' };
+    try {
+      const data = await apiFetch(`/users/${user.id}/addresses${addressId ? `/${addressId}` : ''}`, {
+        method: addressId ? 'PUT' : 'POST',
+        body: address,
+      });
+      if (data.success) { setAddresses(data.addresses); return { success: true, address: data.data }; }
+      return { success: false, message: data.message };
+    } catch {
+      return { success: false, message: 'Server error' };
+    }
   };
 
-  // ─── PRODUCT CRUD (FormData supported for add) ───────────────────────────
+  const deleteAddress = async (addressId) => {
+    if (!user) return { success: false };
+    try {
+      const data = await apiFetch(`/users/${user.id}/addresses/${addressId}`, { method: 'DELETE' });
+      if (data.success) { setAddresses(data.addresses); return { success: true }; }
+    } catch { /* ignore */ }
+    return { success: false };
+  };
+
+  // ─── PRODUCT CRUD (used by Admin) ────────────────────────────────────────
   const addProduct = async (formData) => {
     try {
-      const res = await fetch(`${API_URL}/products`, {
-        method: 'POST',
-        body: formData, // Sending FormData directly for image upload
-      });
-      const data = await res.json();
-      if (data.success) {
-        setProducts(prev => [data.data, ...prev]);
-        return { success: true, data: data.data };
-      }
+      const data = await apiFetch('/products', { method: 'POST', body: formData });
+      if (data.success) { setProducts((prev) => [data.data, ...prev]); return { success: true, data: data.data }; }
       return { success: false };
     } catch (err) {
       console.error(err);
@@ -155,100 +225,96 @@ export const StoreProvider = ({ children }) => {
 
   const updateProduct = async (id, updates) => {
     try {
-      const isFormData = updates instanceof FormData;
-      const res = await fetch(`${API_URL}/products/${id}`, {
-        method: 'PUT',
-        headers: isFormData ? {} : { 'Content-Type': 'application/json' },
-        body: isFormData ? updates : JSON.stringify(updates),
-      });
-      const data = await res.json();
+      const data = await apiFetch(`/products/${id}`, { method: 'PUT', body: updates });
       if (data.success) {
-        setProducts(prev => prev.map(p => (p._id === id || p.id === id) ? data.data : p));
+        setProducts((prev) => prev.map((p) => (p._id === id || p.id === id ? data.data : p)));
         return { success: true };
       }
       return { success: false };
-    } catch (err) {
+    } catch {
       return { success: false };
     }
   };
 
   const deleteProduct = async (id) => {
     try {
-      const res = await fetch(`${API_URL}/products/${id}`, { method: 'DELETE' });
-      const data = await res.json();
+      const data = await apiFetch(`/products/${id}`, { method: 'DELETE' });
       if (data.success) {
-        setProducts(prev => prev.filter(p => (p._id !== id && p.id !== id)));
+        setProducts((prev) => prev.filter((p) => p._id !== id && p.id !== id));
         return { success: true };
       }
       return { success: false };
-    } catch (err) { return { success: false }; }
+    } catch {
+      return { success: false };
+    }
   };
 
+  // The API returns the new review, so merge it into the product locally.
   const submitReview = async (productId, reviewData) => {
     try {
-      const res = await fetch(`${API_URL}/products/${productId}/review`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(reviewData),
-      });
-      const data = await res.json();
+      const data = await apiFetch(`/products/${productId}/review`, { method: 'POST', body: reviewData });
       if (data.success) {
-        setProducts(prev => prev.map(p => (p.id === productId || p._id === productId) ? data.product : p));
-        return { success: true, product: data.product };
+        let updated = null;
+        setProducts((prev) => prev.map((p) => {
+          if (p.id !== productId && p._id !== productId) return p;
+          const reviewList = [data.data, ...(p.reviewList || [])];
+          const rating = Number((reviewList.reduce((s, r) => s + Number(r.rating || 0), 0) / reviewList.length).toFixed(1));
+          updated = { ...p, reviewList, reviews: reviewList.length, rating };
+          return updated;
+        }));
+        return { success: true, product: updated, review: data.data };
       }
       return { success: false, message: data.message };
-    } catch (err) {
+    } catch {
       return { success: false, message: 'Review submission failed' };
     }
   };
 
   const deleteReview = async (productId, reviewId) => {
     try {
-      const res = await fetch(`${API_URL}/products/${productId}/review/${reviewId}`, { method: 'DELETE' });
-      const data = await res.json();
-      if (data.success) {
-        setProducts(prev => prev.map(p => (p.id === productId || p._id === productId) ? data.product : p));
-        return { success: true };
-      }
+      const data = await apiFetch(`/products/${productId}/review/${reviewId}`, { method: 'DELETE' });
+      if (data.success) { await fetchProducts(); return { success: true }; }
       return { success: false };
-    } catch (err) { return { success: false }; }
+    } catch {
+      return { success: false };
+    }
   };
 
   const fetchUserOrders = async (userId) => {
     try {
-      const res = await fetch(`${API_URL}/users/${userId}/orders`);
-      const data = await res.json();
-      if (data.success) return data.data;
+      const data = await apiFetch(`/users/${userId}/orders`);
+      return data.success ? data.data : [];
+    } catch {
       return [];
-    } catch (err) { return []; }
+    }
   };
 
-  // ─── CART & WISHLIST OPERATIONS ──────────────────────────────────────────
-  const toggleWishlist = (productId) => {
-    setWishlist(prev => 
-      prev.includes(productId) 
-        ? prev.filter(id => id !== productId) 
-        : [...prev, productId]
-    );
+  // ─── WISHLIST ────────────────────────────────────────────────────────────
+  const toggleWishlist = (id) => {
+    const adding = !wishlist.includes(id);
+    setWishlist((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+    notify(adding ? 'Saved to your wishlist' : 'Removed from your wishlist');
   };
 
-  const addToCart = (product, quantity = 1) => {
+  // ─── CART ────────────────────────────────────────────────────────────────
+  const addToCart = (product, quantity = 1, { size, color, openDrawer = true } = {}) => {
+    const id = product.id ?? product._id;
+    const lineId = lineKey(id, size, color);
     setCart((prev) => {
-      const existing = prev.find((item) => item.id === product.id);
-      if (existing) {
-        return prev.map((item) =>
-          item.id === product.id ? { ...item, quantity: item.quantity + quantity } : item
-        );
-      }
-      return [...prev, { ...product, quantity }];
+      const existing = prev.find((item) => item.lineId === lineId);
+      if (existing) return prev.map((item) => (item.lineId === lineId ? { ...item, quantity: Math.min(20, item.quantity + quantity) } : item));
+      const { reviewList: _r, ...rest } = product;
+      return [...prev, { ...rest, id, price: priceFor(product, size), size: size || null, color: color || null, lineId, quantity }];
     });
+    if (openDrawer) setCartOpen(true);
+    else notify(`${product.name} added to your bag`);
   };
 
-  const removeFromCart = (id) => setCart((prev) => prev.filter((item) => item.id !== id));
+  const removeFromCart = (lineId) => setCart((prev) => prev.filter((item) => item.lineId !== lineId && item.id !== lineId));
 
-  const updateCartQuantity = (id, quantity) => {
-    if (quantity <= 0) { removeFromCart(id); return; }
-    setCart((prev) => prev.map((item) => (item.id === id ? { ...item, quantity } : item)));
+  const updateCartQuantity = (lineId, quantity) => {
+    if (quantity <= 0) { removeFromCart(lineId); return; }
+    setCart((prev) => prev.map((item) => (item.lineId === lineId ? { ...item, quantity: Math.min(20, quantity) } : item)));
   };
 
   const clearCart = () => {
@@ -256,95 +322,85 @@ export const StoreProvider = ({ children }) => {
     localStorage.removeItem('caballero_cart');
   };
 
-  const [appliedCoupon, setAppliedCoupon] = useState(null);
-  const [availableCoupons, setAvailableCoupons] = useState([]);
-
-  const fetchAvailableCoupons = async () => {
-    try {
-      const res = await fetch(`${API_URL}/coupons`);
-      const data = await res.json();
-      if (data.success) setAvailableCoupons(data.data);
-    } catch (err) { console.error('Fetch coupons error:', err); }
-  };
-  useEffect(() => {
-    fetchAvailableCoupons();
-  }, []);
-
-  // ─── COUPON LOGIC ────────────────────────────────────────────────────────
+  // ─── COUPONS ─────────────────────────────────────────────────────────────
   const applyCoupon = async (code) => {
     try {
-      const res = await fetch(`${API_URL}/coupons/validate`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code }),
-      });
-      const data = await res.json();
-      if (data.success) {
-        setAppliedCoupon(data.data);
-        return { success: true, message: 'Coupon applied successfully!' };
-      }
+      const data = await apiFetch('/coupons/validate', { method: 'POST', body: { code } });
+      if (data.success) { setAppliedCoupon(data.data); return { success: true, message: 'Coupon applied.' }; }
       return { success: false, message: data.message || 'Invalid coupon.' };
-    } catch (err) {
+    } catch {
       return { success: false, message: 'Server error' };
     }
   };
-
   const removeCoupon = () => setAppliedCoupon(null);
 
-  const discountAmount = appliedCoupon 
-    ? (appliedCoupon.type === 'percentage' 
-        ? (cart.reduce((sum, item) => sum + item.price * item.quantity, 0) * (appliedCoupon.discount / 100))
-        : appliedCoupon.discount)
+  // Bag lines always show the current size price from the catalogue (the server re-prices at checkout too).
+  const pricedCart = useMemo(() => cart.map((item) => {
+    const p = products.find((x) => (x.id ?? x._id) === item.id);
+    const price = p ? priceFor(p, item.size) : item.price;
+    return price === item.price ? item : { ...item, price };
+  }), [cart, products]);
+  const cartTotal = pricedCart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const cartCount = pricedCart.reduce((sum, item) => sum + item.quantity, 0);
+  const discountAmount = appliedCoupon
+    ? Math.min(cartTotal, appliedCoupon.type === 'percentage' ? Math.round(cartTotal * (appliedCoupon.discount / 100)) : Number(appliedCoupon.discount))
     : 0;
+  const shippingAmount = shippingFor(cartTotal);
+  const grandTotal = Math.max(0, cartTotal - discountAmount + shippingAmount);
 
-  // ─── ORDER PLACEMENT ─────────────────────────────────────────────────────
-  const placeOrder = async (orderDetails) => {
+  // ─── ORDERS ──────────────────────────────────────────────────────────────
+  // Totals are recalculated by the server from catalogue prices.
+  const placeOrder = async ({ paymentDetails, shippingAddress, paymentMethod = 'Razorpay' }) => {
     try {
-      const res = await fetch(`${API_URL}/orders`, {
+      const data = await apiFetch('/orders', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...orderDetails,
-          userId: user?.id,
-          userName: user?.name,
-          items: cart,
+        body: {
+          userId: user?.id || 'guest',
+          userName: shippingAddress?.fullName || user?.name,
+          items: pricedCart.map(({ lineId: _l, ...item }) => item),
           couponCode: appliedCoupon?.code,
-          discount: discountAmount,
-          paymentDetails: orderDetails.paymentDetails,
-        }),
+          paymentMethod,
+          paymentDetails,
+          shippingAddress,
+        },
       });
-      const data = await res.json();
-      if (data.success) {
-        clearCart();
-        removeCoupon();
-        return { success: true, order: data.data };
-      }
-      return { success: false, message: data.message };
-    } catch (err) {
+      if (data.success) return { success: true, order: data.data };
+      return { success: false, message: data.message || 'We could not place your order.' };
+    } catch {
       return { success: false, message: 'Server error' };
     }
   };
 
-  const cartTotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const finishOrder = () => {
+    clearCart();
+    removeCoupon();
+  };
 
-  const categories = ['Formal Pants', 'Tshirt', 'Shirt', 'Blazers', 'Kurta', 'Track Pants'];
+  const categories = useMemo(() => {
+    const base = ['Shirt', 'Tshirt', 'Formal Pants', 'Blazers', 'Kurta', 'Track Pants', 'Pajama'];
+    const extra = [...new Set(products.map((p) => p.category).filter(Boolean))].filter((c) => !base.includes(c));
+    return [...base, ...extra];
+  }, [products]);
 
   return (
     <StoreContext.Provider
       value={{
-        products, categories, loading, fetchProducts,
+        API_URL,
+        products, categories, loading, productsError, fetchProducts,
         addProduct, updateProduct, deleteProduct,
         isAdminLoggedIn, adminLogin, adminLogout,
-        user, login, signup, logout,
-        cart, addToCart, removeFromCart, updateCartQuantity, clearCart,
-        cartTotal, cartCount,
+        user, login, signup, logout, updateProfile,
+        addresses, fetchAddresses, saveAddress, deleteAddress,
+        cart: pricedCart, addToCart, removeFromCart, updateCartQuantity, clearCart,
+        cartTotal, cartCount, shippingAmount, grandTotal,
+        cartOpen, setCartOpen,
         wishlist, toggleWishlist,
         appliedCoupon, applyCoupon, removeCoupon, discountAmount,
         availableCoupons, fetchAvailableCoupons,
-        placeOrder, submitReview,
+        placeOrder, finishOrder, submitReview,
         quickViewProduct, setQuickViewProduct,
         deleteReview, fetchUserOrders,
+        toast, notify,
       }}
     >
       {children}
@@ -352,6 +408,7 @@ export const StoreProvider = ({ children }) => {
   );
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useStore = () => {
   const ctx = useContext(StoreContext);
   if (!ctx) throw new Error('useStore must be used within a StoreProvider');

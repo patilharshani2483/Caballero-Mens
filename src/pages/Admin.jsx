@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { adminFetch } from '../lib/api';
 import { 
   Plus, Pencil, Trash2, X, Check, LogOut, 
   Package, TrendingUp, Star, ShoppingBag, AlertCircle, ChevronDown, Ticket, ClipboardList, Eye, MessageSquare, Menu, Clock
@@ -6,13 +7,14 @@ import {
 import { useStore } from '../context/StoreContext';
 import { useNavigate } from 'react-router-dom';
 import AdminUsers from '../components/AdminUsers';
+import { allSizesFor, sizeOptionsFor } from '../lib/catalog';
 
-const CATEGORIES = ['Formal Pants', 'Tshirt', 'Shirt', 'Blazers', 'Kurta', 'Track Pants'];
+const CATEGORIES = ['Formal Pants', 'Tshirt', 'Shirt', 'Blazers', 'Kurta', 'Track Pants', 'Pajama'];
 
 const emptyForm = {
   name: '', category: 'Shirt', price: '', originalPrice: '',
   description: '', badge: '', inStock: true, image: null, noOffers: false,
-  applicableCoupon: '', isBestseller: false
+  applicableCoupon: '', isBestseller: false, sizes: null, sizePrices: {}
 };
 
 const Admin = () => {
@@ -67,7 +69,9 @@ const Admin = () => {
     setForm({ 
       ...emptyForm, 
       ...p, 
-      isBestseller: p.badge === 'Bestseller' 
+      isBestseller: p.badge === 'Bestseller',
+      sizes: Array.isArray(p.sizes) ? p.sizes.map(String) : null,
+      sizePrices: p.sizePrices && typeof p.sizePrices === 'object' ? { ...p.sizePrices } : {}
     });
     setEditingId(p._id || p.id);
     setShowForm(true);
@@ -83,6 +87,11 @@ const Admin = () => {
     formData.append('description', form.description || '');
     formData.append('inStock', form.inStock);
     formData.append('noOffers', form.noOffers);
+    const inStockSizes = form.sizes ?? allSizesFor(form.category);
+    formData.append('sizes', JSON.stringify(inStockSizes));
+    // Only prices for sizes in stock, and only real positive amounts.
+    const sizePrices = Object.fromEntries(Object.entries(form.sizePrices || {}).filter(([k, v]) => inStockSizes.includes(k) && Number(v) > 0).map(([k, v]) => [k, Math.round(Number(v))]));
+    formData.append('sizePrices', JSON.stringify(sizePrices));
     formData.append('applicableCoupon', form.applicableCoupon || '');
     
     const finalBadge = form.isBestseller ? 'Bestseller' : form.badge;
@@ -112,7 +121,7 @@ const Admin = () => {
 
   const fetchMarketingData = async () => {
     try {
-      const res = await fetch('http://localhost:5000/api/admin/users');
+      const res = await adminFetch(`/admin/users`);
       const result = await res.json();
       if (result.success) setMarketingUsers(result.data);
     } catch (err) { console.error(err); }
@@ -120,7 +129,7 @@ const Admin = () => {
 
   const fetchAvailableCoupons = async () => {
     try {
-      const res = await fetch('http://localhost:5000/api/coupons');
+      const res = await adminFetch(`/coupons`);
       const result = await res.json();
       if (result.success) setCoupons(result.data);
     } catch (err) { console.error(err); }
@@ -128,7 +137,7 @@ const Admin = () => {
 
   const fetchOrders = async () => {
     try {
-      const res = await fetch('http://localhost:5000/api/orders');
+      const res = await adminFetch(`/orders`);
       const result = await res.json();
       if (result.success) setOrders(result.data);
     } catch (err) { console.error(err); }
@@ -136,7 +145,7 @@ const Admin = () => {
 
   const handleUpdateStatus = async (orderId, newStatus) => {
     try {
-      const res = await fetch(`http://localhost:5000/api/orders/${orderId}/status`, {
+      const res = await adminFetch(`/orders/${orderId}/status`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: newStatus })
@@ -152,7 +161,7 @@ const Admin = () => {
   const handleDeleteOrder = async (orderId) => {
     if (!window.confirm('Delete this order?')) return;
     try {
-      const res = await fetch(`http://localhost:5000/api/orders/${orderId}`, { method: 'DELETE' });
+      const res = await adminFetch(`/orders/${orderId}`, { method: 'DELETE' });
       const result = await res.json();
       if (result.success) {
         showSuccess('Order Deleted');
@@ -164,7 +173,7 @@ const Admin = () => {
   const handleCreateCoupon = async (e) => {
     e.preventDefault();
     try {
-      const res = await fetch('http://localhost:5000/api/coupons', {
+      const res = await adminFetch(`/coupons`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(couponForm)
@@ -280,7 +289,7 @@ const Admin = () => {
                 </div>
                 <div className="space-y-1">
                   <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-stone-400 px-1">Category</label>
-                  <select className="w-full p-4 bg-stone-50 border border-stone-100 rounded-2xl outline-none focus:border-[#c24b10] transition-all cursor-pointer text-sm" value={form.category} onChange={e => setForm({...form, category: e.target.value})}>
+                  <select className="w-full p-4 bg-stone-50 border border-stone-100 rounded-2xl outline-none focus:border-[#c24b10] transition-all cursor-pointer text-sm" value={form.category} onChange={e => setForm({...form, category: e.target.value, sizes: null, sizePrices: {}})}>
                     {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
                   </select>
                 </div>
@@ -302,6 +311,42 @@ const Admin = () => {
                            {form.image?.name || 'Tap to upload product vision'}
                         </span>
                      </label>
+                  </div>
+                </div>
+                <div className="md:col-span-2 space-y-3">
+                  <label className="text-[10px] uppercase tracking-[0.2em] font-bold text-stone-400 px-1">Sizes in stock <span className="normal-case tracking-normal font-normal">(tap to tick / untick)</span></label>
+                  <div className="flex flex-wrap gap-2">
+                    {sizeOptionsFor(form.category).map(s => {
+                      const current = form.sizes ?? allSizesFor(form.category);
+                      const on = current.includes(s);
+                      const order = sizeOptionsFor(form.category);
+                      return (
+                        <label key={s} className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl border text-xs font-bold cursor-pointer transition-all ${on ? 'border-stone-900 bg-stone-900 text-white' : 'border-stone-200 bg-stone-50 text-stone-400 line-through'}`}>
+                          <input type="checkbox" className="sr-only" checked={on} onChange={() => setForm({ ...form, sizes: on ? current.filter(x => x !== s) : order.filter(x => x === s || current.includes(x)) })} />
+                          {s}
+                        </label>
+                      );
+                    })}
+                  </div>
+                  <div className="rounded-2xl border border-stone-100 bg-stone-50 p-4">
+                    <p className="text-[10px] uppercase tracking-[0.2em] font-bold text-stone-400">Price per size (₹) <span className="normal-case tracking-normal font-normal">— leave blank to use the offer price{form.price ? ` (₹${form.price})` : ''}</span></p>
+                    <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      {(form.sizes ?? allSizesFor(form.category)).map(s => (
+                        <label key={s} className="flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-3 py-2 text-xs font-bold text-stone-700">
+                          <span className="w-10 shrink-0">{s}</span>
+                          <input
+                            type="number"
+                            min="1"
+                            inputMode="numeric"
+                            aria-label={`Price for size ${s}`}
+                            placeholder={form.price || '—'}
+                            value={form.sizePrices?.[s] ?? ''}
+                            onChange={e => setForm({ ...form, sizePrices: { ...form.sizePrices, [s]: e.target.value } })}
+                            className="w-full min-w-0 bg-transparent font-normal outline-none"
+                          />
+                        </label>
+                      ))}
+                    </div>
                   </div>
                 </div>
                 <div className="md:col-span-2 space-y-1">

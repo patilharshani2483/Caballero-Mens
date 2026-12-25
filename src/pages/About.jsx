@@ -1,345 +1,111 @@
-// import { Award, Users, Globe, Heart } from 'lucide-react';
+import { useRef } from 'react';
+import { Link } from 'react-router-dom';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { ArrowRight, Gem, Leaf, Ruler, Scissors } from 'lucide-react';
+import { Chapter, MaskText, Reveal, useSeo } from '../components/ui';
+import { RevealCard, revealImage } from '../components/motion';
+import { useStore } from '../context/StoreContext';
+import { EDITORIAL, unsplash, unsplashSet } from '../lib/images';
 
-// const MILESTONES = [
-//   { year: '2010', title: 'Founded', desc: 'Caballero Casual was born in Surat, Gujarat — with a vision to redefine menswear.' },
-//   { year: '2014', title: 'Pan-India Expansion', desc: 'Launched across 50+ cities with dedicated retail presence.' },
-//   { year: '2018', title: '1 Million Customers', desc: 'Reached the milestone of serving over a million proud Caballero customers.' },
-//   { year: '2022', title: 'Digital First', desc: 'Launched our premium e-commerce platform to bring luxury menswear online.' },
-//   { year: '2025', title: 'New Heights', desc: 'Expanding globally with premium collections celebrating the modern gentleman.' },
-// ];
-
-// const VALUES = [
-//   { Icon: Award, title: 'Uncompromising Quality', desc: 'Every thread, every stitch is crafted to perfection using the finest materials.' },
-//   { Icon: Heart, title: 'Passion for Style', desc: 'We believe great clothing creates great confidence. Style is our language.' },
-//   { Icon: Users, title: 'Customer First', desc: 'Your satisfaction is our legacy. We build relationships, not just transactions.' },
-//   { Icon: Globe, title: 'Sustainability', desc: 'Committed to ethical sourcing and sustainable fashion practices.' },
-// ];
-
-// const About = () => (
-//   <main className="min-h-screen pt-20">
-//     {/* Hero */}
-//     <section
-//       className="relative py-28 flex items-center justify-center overflow-hidden"
-//       style={{ background: 'linear-gradient(135deg, #2C2C2C 0%, #1a1a1a 100%)' }}
-//     >
-//       <div className="absolute inset-0">
-//         <img
-//           src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1600&q=80"
-//           alt="About background"
-//           className="w-full h-full object-cover opacity-20"
-//         />
-//         <div className="absolute inset-0 bg-gradient-to-b from-black/60 to-black/40" />
-//       </div>
-//       <div className="relative z-10 text-center px-4 max-w-3xl mx-auto">
-//         <p className="section-subtitle text-brown mb-4 tracking-[0.4em]">SINCE 2010</p>
-//         <h1 className="font-serif text-5xl md:text-6xl text-white font-bold mb-5 text-shadow">Our Story</h1>
-//         <p className="text-white/70 text-base leading-relaxed">
-//           Born in the textile capital of India, Caballero Casual was founded with a single belief —
-//           that every man deserves to wear his confidence.
-//         </p>
-//       </div>
-//     </section>
-
-//     {/* Mission */}
-//     <section className="py-20 bg-white">
-//       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-//         <p className="section-subtitle mb-3">Our Mission</p>
-//         <h2 className="section-title mb-4">Crafted for the Modern Gentleman</h2>
-//         <div className="luxury-divider" />
-//         <p className="text-muted text-base leading-relaxed mt-8 max-w-2xl mx-auto">
-//           We create menswear that transcends trends. Inspired by heritage and shaped by modern sensibilities,
-//           every Caballero piece tells a story of craftsmanship, elegance, and timeless style.
-//         </p>
-//       </div>
-//     </section>
-
-//     {/* Values */}
-//     <section className="py-20 bg-white">
-//       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-//         <div className="text-center mb-14">
-//           <p className="section-subtitle mb-3">What Drives Us</p>
-//           <h2 className="section-title">Our Core Values</h2>
-//           <div className="luxury-divider" />
-//         </div>
-//         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-//           {VALUES.map(({ Icon, title, desc }) => (
-//             <div key={title} className="text-center p-8 rounded-2xl border border-beige hover:shadow-luxury transition-shadow duration-300 group">
-//               <div className="w-14 h-14 bg-brown/10 rounded-full flex items-center justify-center mx-auto mb-5 group-hover:bg-brown/20 transition-colors">
-//                 <Icon size={24} className="text-brown" />
-//               </div>
-//               <h3 className="font-serif text-lg text-charcoal font-semibold mb-3">{title}</h3>
-//               <p className="text-muted text-sm leading-relaxed">{desc}</p>
-//             </div>
-//           ))}
-//         </div>
-//       </div>
-//     </section>
-
-//     {/* Timeline */}
-//     <section className="py-20 bg-gray-200">
-//       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-//         <div className="text-center mb-14">
-//           <p className="section-subtitle mb-3">Our Journey</p>
-//           <h2 className="section-title">The Caballero Timeline</h2>
-//           <div className="luxury-divider" />
-//         </div>
-//         <div className="relative">
-//           {/* Line */}
-//           <div className="absolute left-4 md:left-1/2 top-0 bottom-0 w-px bg-brown/20 -translate-x-1/2" />
-//           <div className="space-y-10">
-//             {MILESTONES.map((m, i) => (
-//               <div
-//                 key={m.year}
-//                 className={`relative flex flex-col md:flex-row items-start gap-6 ${i % 2 === 0 ? 'md:flex-row' : 'md:flex-row-reverse'}`}
-//               >
-//                 {/* Dot */}
-//                 <div className="absolute left-4 md:left-1/2 w-3 h-3 bg-brown rounded-full -translate-x-1/2 mt-2 z-10" />
-//                 {/* Content */}
-//                 <div className={`flex-1 ml-10 md:ml-0 ${i % 2 === 0 ? 'md:pr-12 md:text-right' : 'md:pl-12'}`}>
-//                   <div className="bg-white rounded-2xl p-5 shadow-card">
-//                     <span className="section-subtitle text-[10px]">{m.year}</span>
-//                     <h3 className="font-serif text-lg text-charcoal font-semibold mt-1 mb-2">{m.title}</h3>
-//                     <p className="text-muted text-sm leading-relaxed">{m.desc}</p>
-//                   </div>
-//                 </div>
-//                 <div className="hidden md:block flex-1" />
-//               </div>
-//             ))}
-//           </div>
-//         </div>
-//       </div>
-//     </section>
-//   </main>
-// );
-
-// export default About;
-
-// About.jsx
-import { useEffect, useRef, useState } from 'react';
-import { Award, Users, Globe, Heart, Calendar, MapPin, TrendingUp } from 'lucide-react';
-
-const MILESTONES = [
-  { year: '2010', title: 'Founded', desc: 'Caballero Casual was born in Surat, Gujarat — with a vision to redefine menswear.' },
-  { year: '2014', title: 'Pan-India Expansion', desc: 'Launched across 50+ cities with dedicated retail presence.' },
-  { year: '2018', title: '1 Million Customers', desc: 'Reached the milestone of serving over a million proud Caballero customers.' },
-  { year: '2022', title: 'Digital First', desc: 'Launched our premium e-commerce platform to bring luxury menswear online.' },
-  { year: '2025', title: 'New Heights', desc: 'Expanding globally with premium collections celebrating the modern gentleman.' },
+const PRINCIPLES = [
+  { icon: Scissors, t: 'Restraint', d: 'We remove before we add. Every seam, button and stitch has to earn its place.' },
+  { icon: Leaf, t: 'Material honesty', d: 'Cottons that breathe, linens that soften, blends that hold their shape.' },
+  { icon: Ruler, t: 'The right fit', d: 'Cleaner shoulders, considered rises, tapers that move with you.' },
+  { icon: Gem, t: 'Lasting value', d: 'Designed to outlive trends, priced so quality feels within reach.' },
 ];
-
-const VALUES = [
-  { Icon: Award, title: 'Uncompromising Quality', desc: 'Every thread, every stitch is crafted to perfection using the finest materials.' },
-  { Icon: Heart, title: 'Passion for Style', desc: 'We believe great clothing creates great confidence. Style is our language.' },
-  { Icon: Users, title: 'Customer First', desc: 'Your satisfaction is our legacy. We build relationships, not just transactions.' },
-  { Icon: Globe, title: 'Sustainability', desc: 'Committed to ethical sourcing and sustainable fashion practices.' },
-];
-
-// Stats data for counters
-const STATS = [
-  { label: 'Years of Excellence', value: 15, suffix: '+', icon: Calendar },
-  { label: 'Happy Customers', value: 1.2, suffix: 'M+', icon: Users },
-  { label: 'Global Stores', value: 85, suffix: '+', icon: MapPin },
-  { label: 'Growth Rate', value: 40, suffix: '%', icon: TrendingUp },
-];
-
-// Fade-in hook
-const useFadeIn = (threshold = 0.2) => {
-  const ref = useRef(null);
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold }
-    );
-    if (ref.current) observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, [threshold]);
-  return [ref, visible];
-};
-
-// Counter animation hook
-const useCounter = (targetValue, suffix = '', duration = 1500) => {
-  const [count, setCount] = useState(0);
-  useEffect(() => {
-    let start = 0;
-    const increment = targetValue / (duration / 16);
-    const timer = setInterval(() => {
-      start += increment;
-      if (start >= targetValue) {
-        setCount(targetValue);
-        clearInterval(timer);
-      } else {
-        setCount(Math.floor(start));
-      }
-    }, 16);
-    return () => clearInterval(timer);
-  }, [targetValue, duration]);
-  return `${count}${suffix}`;
-};
 
 const About = () => {
-  const [heroRef, heroVisible] = useFadeIn(0.1);
-  const [missionRef, missionVisible] = useFadeIn();
-  const [valuesRef, valuesVisible] = useFadeIn();
-  const [timelineRef, timelineVisible] = useFadeIn();
-  const [statsRef, statsVisible] = useFadeIn();
-
-  // Trigger counters only when visible
-  const [countersStarted, setCountersStarted] = useState(false);
-  useEffect(() => {
-    if (statsVisible && !countersStarted) setCountersStarted(true);
-  }, [statsVisible, countersStarted]);
-
-  const yearsCount = useCounter(15, '+', 1200);
-  const customersCount = useCounter(1.2, 'M+', 1200);
-  const storesCount = useCounter(85, '+', 1200);
-  const growthCount = useCounter(40, '%', 1200);
+  useSeo('Our Story', 'Caballero Casual — confidence, tailored. The story and principles behind our premium menswear.');
+  const { products } = useStore();
+  const ref = useRef(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
+  const y = useTransform(scrollYProgress, [0, 1], ['0%', reduce ? '0%' : '18%']);
 
   return (
-    <main className="min-h-screen pt-20">
-      {/* Hero Section with Parallax Effect */}
-      <section className="relative py-28 flex items-center justify-center overflow-hidden min-h-[60vh]">
-        <div className="absolute inset-0">
-          <img
-            src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1600&q=80"
-            alt="About background"
-            className="w-full h-full object-cover opacity-20 transform scale-105"
+    <main>
+      {/* Cover */}
+      <section ref={ref} className="relative h-[min(78svh,720px)] min-h-[480px] overflow-hidden bg-espresso">
+        <motion.img style={{ y, scale: 1.1 }} src={unsplash(EDITORIAL.tailor, 1800)} srcSet={unsplashSet(EDITORIAL.tailor, [800, 1200, 1800, 2400])} sizes="100vw" alt="A tailor at his sewing machine" className="img-cover absolute inset-0 object-[50%_30%] opacity-80" />
+        <div className="absolute inset-0 bg-gradient-to-t from-espresso via-espresso/35 to-espresso/20" />
+        <div className="frame relative flex h-full flex-col justify-end pb-12 lg:pb-16">
+          <p className="mb-4 text-[0.6rem] font-semibold uppercase tracking-[0.32em] text-champagne">Our story · Est. Surat</p>
+          <MaskText
+            as="h1"
+            lines={['Confidence,', <span key="t" className="italic text-champagne">Tailored.</span>]}
+            className="font-display text-ivory leading-[0.92] [font-size:clamp(3.2rem,8vw,7.5rem)]"
+            animateOnMount
+            delay={0.2}
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/60 to-black/40" />
-        </div>
-        <div
-          ref={heroRef}
-          className={`relative z-10 text-center px-4 max-w-3xl mx-auto transition-all duration-1000 ${
-            heroVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-          }`}
-        >
-          <p className="text-amber-400 text-sm tracking-[0.4em] mb-4 font-semibold">SINCE 2010</p>
-          <h1 className="font-serif text-5xl md:text-7xl text-white font-bold mb-5">Our Story</h1>
-          <p className="text-white/80 text-base leading-relaxed max-w-2xl mx-auto">
-            Born in the textile capital of India, Caballero Casual was founded with a single belief —
-            that every man deserves to wear his confidence.
-          </p>
         </div>
       </section>
 
-      {/* Mission Section */}
-      <section ref={missionRef} className="py-20 bg-white">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <p className={`text-amber-600 text-xs tracking-[0.3em] uppercase mb-3 transition-all duration-700 ${missionVisible ? 'opacity-100' : 'opacity-0'}`}>
-            Our Mission
-          </p>
-          <h2 className={`font-serif text-4xl md:text-5xl text-gray-900 font-light mb-4 transition-all duration-700 delay-150 ${missionVisible ? 'opacity-100' : 'opacity-0 translate-y-4'}`}>
-            Crafted for the Modern Gentleman
-          </h2>
-          <div className="w-20 h-px bg-amber-400 mx-auto my-6" />
-          <p className={`text-gray-600 text-base leading-relaxed mt-4 max-w-2xl mx-auto transition-all duration-700 delay-300 ${missionVisible ? 'opacity-100' : 'opacity-0 translate-y-4'}`}>
-            We create menswear that transcends trends. Inspired by heritage and shaped by modern sensibilities,
-            every Caballero piece tells a story of craftsmanship, elegance, and timeless style.
-          </p>
+      {/* The beginning — photos and words side by side */}
+      <section className="frame grid items-center gap-10 py-14 lg:grid-cols-2 lg:gap-16 lg:py-20">
+        <div className="grid h-[min(70svh,600px)] min-h-[380px] grid-cols-[1.2fr_1fr] grid-rows-[1.3fr_1fr] gap-2">
+          <RevealCard className="row-span-2 rounded-[22px] bg-sand">
+            <motion.img variants={revealImage} src={unsplash(EDITORIAL.atelier, 1000)} alt="Racks of neutral-toned garments in the atelier" loading="lazy" className="img-cover photo-grade" />
+          </RevealCard>
+          <RevealCard delay={0.1} className="rounded-[22px] bg-sand">
+            <motion.img variants={revealImage} src={unsplash(EDITORIAL.shirtsFlat, 700)} alt="Folded shirts in navy, ivory and burgundy" loading="lazy" className="img-cover photo-grade" />
+          </RevealCard>
+          <Reveal delay={0.2} className="flex flex-col justify-center rounded-[22px] bg-espresso p-5 text-ivory sm:p-7">
+            <p className="font-display text-[1.6rem] italic leading-tight text-champagne sm:text-[2rem]">“Fewer, better things.”</p>
+            <p className="mt-2 text-xs leading-relaxed text-ivory/60 sm:text-sm">Our design rule — and why our collections stay small.</p>
+          </Reveal>
         </div>
-      </section>
 
-      {/* Stats Counter Section (Creative Addition) */}
-      <section ref={statsRef} className="py-16 bg-amber-50">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-            {countersStarted && (
-              <>
-                <div className="space-y-2">
-                  <div className="text-4xl md:text-5xl font-bold text-amber-600">{yearsCount}</div>
-                  <p className="text-gray-600 text-sm uppercase tracking-wide">Years of Excellence</p>
-                </div>
-                <div className="space-y-2">
-                  <div className="text-4xl md:text-5xl font-bold text-amber-600">{customersCount}</div>
-                  <p className="text-gray-600 text-sm uppercase tracking-wide">Happy Customers</p>
-                </div>
-                <div className="space-y-2">
-                  <div className="text-4xl md:text-5xl font-bold text-amber-600">{storesCount}</div>
-                  <p className="text-gray-600 text-sm uppercase tracking-wide">Global Stores</p>
-                </div>
-                <div className="space-y-2">
-                  <div className="text-4xl md:text-5xl font-bold text-amber-600">{growthCount}</div>
-                  <p className="text-gray-600 text-sm uppercase tracking-wide">Growth Rate</p>
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* Core Values */}
-      <section ref={valuesRef} className="py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-14">
-            <p className={`text-amber-600 text-xs tracking-[0.3em] uppercase mb-3 transition-all duration-700 ${valuesVisible ? 'opacity-100' : 'opacity-0'}`}>
-              What Drives Us
+        <div>
+          <Chapter n="01" kicker="The beginning" title={['Comfort and polish,', <span key="i" className="italic text-mocha">never a choice.</span>]} />
+          <Reveal delay={0.1}>
+            <p className="mt-8 text-[1.02rem] leading-relaxed text-walnut">
+              Caballero began in Surat with a simple belief: a man should never have to choose between comfort and polish. The word <em>caballero</em> describes a gentleman — not by birth or wealth, but by the way he carries himself.
             </p>
-            <h2 className={`font-serif text-4xl md:text-5xl text-gray-900 font-light mb-4 transition-all duration-700 delay-150 ${valuesVisible ? 'opacity-100' : 'opacity-0 translate-y-4'}`}>
-              Our Core Values
-            </h2>
-            <div className="w-20 h-px bg-amber-400 mx-auto" />
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {VALUES.map(({ Icon, title, desc }, idx) => (
-              <div
-                key={title}
-                className={`text-center p-8 rounded-2xl border border-gray-100 hover:shadow-xl transition-all duration-500 group hover:-translate-y-2 ${
-                  valuesVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-                }`}
-                style={{ transitionDelay: `${idx * 100}ms` }}
-              >
-                <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-5 group-hover:bg-amber-200 transition-colors">
-                  <Icon size={28} className="text-amber-600" />
-                </div>
-                <h3 className="font-serif text-xl text-gray-800 font-semibold mb-3">{title}</h3>
-                <p className="text-gray-500 text-sm leading-relaxed">{desc}</p>
+            <p className="mt-4 text-[1.02rem] leading-relaxed text-walnut">
+              We work with a small circle of mills and makers and take our time. Each piece is sampled, worn and refined until the fit feels inevitable.
+            </p>
+          </Reveal>
+          <Reveal delay={0.2} className="mt-8 grid grid-cols-3 border-y border-espresso/10 py-5 text-center">
+            {[
+              [products.length || '—', 'Pieces in the edit'],
+              ['30', 'Day easy returns'],
+              ['Surat', 'Designed in'],
+            ].map(([v, l]) => (
+              <div key={l} className="px-2 [&+&]:border-l [&+&]:border-espresso/10">
+                <p className="font-display text-[2rem] leading-none text-espresso sm:text-[2.4rem]">{v}</p>
+                <p className="mt-2 text-[0.58rem] font-semibold uppercase tracking-[0.22em] text-taupe">{l}</p>
               </div>
+            ))}
+          </Reveal>
+        </div>
+      </section>
+
+      {/* Principles */}
+      <section className="bg-espresso py-14 text-ivory lg:py-20">
+        <div className="frame">
+          <Chapter n="02" kicker="What we stand for" title="Four principles." dark>
+            The rules every Caballero piece is made against.
+          </Chapter>
+          <div className="mt-8 grid grid-cols-2 gap-2 sm:gap-3 lg:mt-10 lg:grid-cols-4">
+            {PRINCIPLES.map(({ icon: Icon, t, d }, i) => (
+              <Reveal key={t} delay={i * 0.08} className="group rounded-[20px] border border-ivory/10 p-4 transition-colors sm:p-6 duration-500 hover:border-champagne/50 hover:bg-ivory/[0.03] lg:p-7">
+                <span className="grid h-11 w-11 place-items-center rounded-full border border-champagne/40 text-champagne transition-transform duration-500 group-hover:rotate-12">
+                  <Icon size={18} strokeWidth={1.4} />
+                </span>
+                <p className="mt-4 font-display text-[1.3rem] leading-tight sm:mt-6 sm:text-[1.7rem]">{t}</p>
+                <p className="mt-2 text-xs leading-relaxed text-ivory/60 sm:text-sm">{d}</p>
+              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Timeline - Enhanced with hover effects */}
-      <section ref={timelineRef} className="py-20 bg-gray-50">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-14">
-            <p className={`text-amber-600 text-xs tracking-[0.3em] uppercase mb-3 transition-all duration-700 ${timelineVisible ? 'opacity-100' : 'opacity-0'}`}>
-              Our Journey
-            </p>
-            <h2 className={`font-serif text-4xl md:text-5xl text-gray-900 font-light mb-4 transition-all duration-700 delay-150 ${timelineVisible ? 'opacity-100' : 'opacity-0 translate-y-4'}`}>
-              The Caballero Timeline
-            </h2>
-            <div className="w-20 h-px bg-amber-400 mx-auto" />
-          </div>
-          <div className="relative">
-            {/* Vertical line */}
-            <div className="absolute left-4 md:left-1/2 top-0 bottom-0 w-0.5 bg-amber-300 -translate-x-1/2" />
-            <div className="space-y-12">
-             {MILESTONES.map((m, i) => (
-              <div
-                key={m.year}
-                className={`relative flex flex-col md:flex-row items-start gap-6 ${i % 2 === 0 ? 'md:flex-row' : 'md:flex-row-reverse'}`}
-              >
-                 {/* Dot */}
-                 <div className="absolute left-4 md:left-1/2 w-3 h-3 bg-brown rounded-full -translate-x-1/2 mt-2 z-10" />
-                {/* Content */}
-                 <div className={`flex-1 ml-10 md:ml-0 ${i % 2 === 0 ? 'md:pr-12 md:text-right' : 'md:pl-12'}`}>
-                   <div className="bg-white rounded-2xl p-5 shadow-card">
-                     <span className="section-subtitle text-[10px]">{m.year}</span>
-                     <h3 className="font-serif text-lg text-charcoal font-semibold mt-1 mb-2">{m.title}</h3>
-                     <p className="text-muted text-sm leading-relaxed">{m.desc}</p>
-                   </div>
-                 </div>
-                 <div className="hidden md:block flex-1" />
-               </div>
-             ))}
-            </div>
-          </div>
-        </div>
+      {/* Close */}
+      <section className="frame flex flex-col items-center gap-6 py-16 text-center sm:flex-row sm:justify-between sm:text-left lg:py-20">
+        <MaskText lines={['Dress beyond', <span key="o" className="italic text-mocha">ordinary.</span>]} className="display-md" />
+        <Reveal delay={0.15}>
+          <Link to="/shop" className="btn-primary">Discover the collection <ArrowRight size={15} /></Link>
+        </Reveal>
       </section>
     </main>
   );

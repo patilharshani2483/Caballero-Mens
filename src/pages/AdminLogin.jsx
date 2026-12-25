@@ -16,8 +16,7 @@ const AdminLogin = () => {
     e.preventDefault();
     setError('');
     setLoading(true);
-    await new Promise((r) => setTimeout(r, 600)); // simulate request
-    const result = adminLogin(form.username, form.password);
+    const result = await adminLogin(form.username, form.password);
     setLoading(false);
     if (result.success) {
       navigate('/admin-portal', { replace: true });

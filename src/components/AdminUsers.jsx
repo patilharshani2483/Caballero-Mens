@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { adminFetch } from '../lib/api';
 import { Trash2, User, Mail, Clock, MessageCircle, Send } from 'lucide-react';
 
 const AdminUsers = () => {
@@ -13,7 +14,7 @@ const AdminUsers = () => {
   const fetchUsers = async () => {
     try {
       console.log('Fetching users from backend...');
-      const res = await fetch('http://localhost:5000/api/admin/users');
+      const res = await adminFetch(`/admin/users`);
       
       const contentType = res.headers.get("content-type");
       if (!contentType || !contentType.includes("application/json")) {
@@ -36,7 +37,7 @@ const AdminUsers = () => {
   const handleDelete = async (id) => {
     if (!window.confirm('Delete this user?')) return;
     try {
-      const res = await fetch(`http://localhost:5000/api/admin/users/${id}`, {
+      const res = await adminFetch(`/admin/users/${id}`, {
         method: 'DELETE'
       });
       const result = await res.json();

@@ -1,155 +1,64 @@
 import { useState } from 'react';
-import { MapPin, Phone, Mail, Clock, Send, Check } from 'lucide-react';
+import { MapPin, Phone, Mail, Clock } from 'lucide-react';
+import { apiFetch } from '../lib/api';
+import { PageHeader, Reveal, Spinner, useSeo } from '../components/ui';
+
+const DETAILS = [
+  { Icon: MapPin, label: 'Visit us', value: '123 Fashion Street, Ring Road, Surat, Gujarat 395007' },
+  { Icon: Phone, label: 'Call us', value: '+91 98765 43210', href: 'tel:+919876543210' },
+  { Icon: Mail, label: 'Write to us', value: 'hello@caballerocasual.com', href: 'mailto:hello@caballerocasual.com' },
+  { Icon: Clock, label: 'Store hours', value: 'Mon – Sat · 10:00 AM – 8:00 PM' },
+];
 
 const Contact = () => {
+  useSeo('Contact', 'Get in touch with Caballero Casual — store visits, orders, sizing and styling advice.');
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
-  const [sent, setSent] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [state, setState] = useState({ status: 'idle', message: '' });
 
-  const handleSubmit = async (e) => {
+  const submit = async (e) => {
     e.preventDefault();
-    setLoading(true);
-    await new Promise((r) => setTimeout(r, 1200));
-    setLoading(false);
-    setSent(true);
-    setForm({ name: '', email: '', subject: '', message: '' });
-    setTimeout(() => setSent(false), 4000);
+    setState({ status: 'loading', message: '' });
+    try {
+      const res = await apiFetch('/contact', { method: 'POST', body: form });
+      if (res.success) {
+        setState({ status: 'done', message: res.message });
+        setForm({ name: '', email: '', subject: '', message: '' });
+      } else setState({ status: 'error', message: res.message || 'Please try again.' });
+    } catch {
+      setState({ status: 'error', message: 'We could not reach the server. Please email us directly.' });
+    }
   };
 
+  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+
   return (
-    <main className="min-h-screen pt-20">
-      {/* Header */}
-      <section className="border-b border-beige py-16 text-center">
-        <div className="max-w-3xl mx-auto px-4">
-          <p className="section-subtitle mb-3">Get in Touch</p>
-          <h1 className="section-title mb-3">Contact Us</h1>
-          <div className="luxury-divider" />
-          <p className="text-muted text-sm mt-6 leading-relaxed">
-            Whether you have a question about our products, sizing, orders, or anything else —
-            our team is here to help.
-          </p>
-        </div>
-      </section>
-
-      <section className="py-20 bg-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-5 gap-12">
-            {/* Contact Info */}
-            <div className="lg:col-span-2 space-y-6">
-              <h2 className="font-serif text-2xl text-charcoal font-semibold">We'd love to hear from you</h2>
-              <p className="text-muted text-sm leading-relaxed">
-                Visit us at our store or reach out through any of our contact channels. We typically respond within 24 hours.
-              </p>
-
-              {[
-                { Icon: MapPin, label: 'Visit Us', value: '123 Fashion Street, Ring Road, Surat, Gujarat 395007' },
-                { Icon: Phone, label: 'Call Us', value: '+91 98765 43210', href: 'tel:+919876543210' },
-                { Icon: Mail, label: 'Email Us', value: 'hello@caballerocasual.com', href: 'mailto:hello@caballerocasual.com' },
-                { Icon: Clock, label: 'Store Hours', value: 'Mon – Sat: 10:00 AM – 8:00 PM' },
-              ].map(({ Icon, label, value, href }) => (
-                <div key={label} className="flex items-start gap-4 p-4 rounded-xl border border-beige hover:border-brown transition-colors duration-300 group">
-                  <div className="w-10 h-10 bg-brown/10 rounded-lg flex items-center justify-center shrink-0 group-hover:bg-brown/20 transition-colors">
-                    <Icon size={17} className="text-brown" />
-                  </div>
-                  <div>
-                    <p className="text-xs tracking-widest uppercase font-medium text-muted mb-1">{label}</p>
-                    {href ? (
-                      <a href={href} className="text-sm text-charcoal hover:text-brown transition-colors">{value}</a>
-                    ) : (
-                      <p className="text-sm text-charcoal">{value}</p>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Contact Form */}
-            <div className="lg:col-span-3">
-              <div className="bg-[#c24b10] rounded-2xl p-8 border border-beige">
-                {sent && (
-                  <div className="flex items-center gap-2 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl mb-6 text-sm">
-                    <Check size={15} />
-                    Message sent! We'll get back to you soon.
-                  </div>
-                )}
-
-                <form onSubmit={handleSubmit} className="space-y-5">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <div>
-                      <label className="block text-xs tracking-widest uppercase font-medium text-charcoal mb-2">Name *</label>
-                      <input
-                        id="contact-name"
-                        type="text"
-                        required
-                        value={form.name}
-                        onChange={(e) => setForm({ ...form, name: e.target.value })}
-                        placeholder="Your full name"
-                        className="w-full px-4 py-3 text-sm border border-beige rounded-xl bg-white focus:outline-none focus:border-brown transition-colors"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs tracking-widest uppercase font-medium text-charcoal mb-2">Email *</label>
-                      <input
-                        id="contact-email"
-                        type="email"
-                        required
-                        value={form.email}
-                        onChange={(e) => setForm({ ...form, email: e.target.value })}
-                        placeholder="your@email.com"
-                        className="w-full px-4 py-3 text-sm border border-beige rounded-xl bg-white focus:outline-none focus:border-brown transition-colors"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs tracking-widest uppercase font-medium text-charcoal mb-2">Subject</label>
-                    <input
-                      id="contact-subject"
-                      type="text"
-                      value={form.subject}
-                      onChange={(e) => setForm({ ...form, subject: e.target.value })}
-                      placeholder="What is this about?"
-                      className="w-full px-4 py-3 text-sm border border-beige rounded-xl bg-white focus:outline-none focus:border-brown transition-colors"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs tracking-widest uppercase font-medium text-charcoal mb-2">Message *</label>
-                    <textarea
-                      id="contact-message"
-                      rows={5}
-                      required
-                      value={form.message}
-                      onChange={(e) => setForm({ ...form, message: e.target.value })}
-                      placeholder="Tell us how we can help..."
-                      className="w-full px-4 py-3 text-sm border border-beige rounded-xl bg-white focus:outline-none focus:border-brown transition-colors resize-none"
-                    />
-                  </div>
-
-                  <button
-                    id="contact-submit-btn"
-                    type="submit"
-                    disabled={loading}
-                    className="w-full py-3.5 bg-charcoal text-white text-sm tracking-widest uppercase font-medium rounded-xl hover:bg-brown transition-colors duration-300 disabled:opacity-60 flex items-center justify-center gap-2"
-                  >
-                    {loading ? (
-                      <>
-                        <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                        Sending...
-                      </>
-                    ) : (
-                      <>
-                        <Send size={14} />
-                        Send Message
-                      </>
-                    )}
-                  </button>
-                </form>
+    <main className="pb-24">
+      <PageHeader eyebrow="Client care" title={['We are here', 'to help.']}>
+        <p>Questions about sizing, an order, or a piece you have your eye on — write to us and a member of our team will respond within 24 hours.</p>
+      </PageHeader>
+      <div className="frame grid gap-16 border-t border-line pt-14 lg:grid-cols-12">
+        <ul className="space-y-8 lg:col-span-4">
+          {DETAILS.map(({ Icon, label, value, href }, i) => (
+            <Reveal as="li" key={label} delay={i * 0.06} className="flex gap-5">
+              <Icon size={18} strokeWidth={1.3} className="mt-1 shrink-0 text-mocha" />
+              <div>
+                <p className="text-[0.62rem] font-semibold uppercase tracking-[0.24em] text-walnut">{label}</p>
+                {href ? <a href={href} className="mt-1.5 block text-espresso hover:text-mocha">{value}</a> : <p className="mt-1.5 text-espresso">{value}</p>}
               </div>
-            </div>
+            </Reveal>
+          ))}
+        </ul>
+        <form onSubmit={submit} className="grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:col-span-7 lg:col-start-6" noValidate>
+          <label><span className="field-label">Name</span><input required value={form.name} onChange={set('name')} autoComplete="name" className="field" /></label>
+          <label><span className="field-label">Email</span><input required type="email" value={form.email} onChange={set('email')} autoComplete="email" className="field" /></label>
+          <label className="sm:col-span-2"><span className="field-label">Subject</span><input value={form.subject} onChange={set('subject')} className="field" /></label>
+          <label className="sm:col-span-2"><span className="field-label">Message</span><textarea required rows={5} value={form.message} onChange={set('message')} className="field resize-none" /></label>
+          <div className="sm:col-span-2">
+            <button type="submit" disabled={state.status === 'loading'} className="btn-dark">{state.status === 'loading' ? <Spinner /> : 'Send message'}</button>
+            {state.message && <p className={`mt-4 text-sm ${state.status === 'error' ? 'text-mocha' : 'text-walnut'}`} role="status">{state.message}</p>}
           </div>
-        </div>
-      </section>
+        </form>
+      </div>
     </main>
   );
 };
