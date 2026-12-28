@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, ChevronLeft, ShieldCheck } from 'lucide-react';
+import { Banknote, Check, ChevronLeft, CreditCard, ShieldCheck } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import RazorpayCheckout from '../components/RazorpayCheckout';
 import { CouponField, Totals, useServerQuote } from '../components/OrderSummary';
-import { EASE, useSeo } from '../components/ui';
+import { EASE, Spinner, useSeo } from '../components/ui';
 import { AddressFields, validateAddress } from '../components/AddressFields';
 import { productImage } from '../lib/images';
 import { formatPrice } from '../lib/catalog';
@@ -34,6 +34,8 @@ const Checkout = () => {
   const [saveToAccount, setSaveToAccount] = useState(true);
   const [payError, setPayError] = useState('');
   const [shipping, setShipping] = useState(null);
+  const [method, setMethod] = useState('online');
+  const [placing, setPlacing] = useState(false);
   useSeo('Checkout');
 
   // Default to the saved default address until the shopper picks another.
@@ -61,6 +63,21 @@ const Checkout = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const done = (order) => {
+    setCompleted(true);
+    finishOrder();
+    navigate('/order-success', { replace: true, state: { order } });
+  };
+
+  const placeCod = async () => {
+    setPayError('');
+    setPlacing(true);
+    const res = await placeOrder({ paymentDetails: null, shippingAddress: shipping, paymentMethod: 'COD' });
+    setPlacing(false);
+    if (!res.success) { setPayError(res.message); return; }
+    done(res.order);
+  };
+
   const onPaid = async (payment) => {
     setPayError('');
     const res = await placeOrder({ paymentDetails: payment, shippingAddress: shipping, paymentMethod: 'Razorpay' });
@@ -68,10 +85,13 @@ const Checkout = () => {
       setPayError(`${res.message} Payment reference: ${payment.razorpay_payment_id}. Please contact us so we can resolve this immediately.`);
       return;
     }
-    setCompleted(true);
-    finishOrder();
-    navigate('/order-success', { replace: true, state: { order: res.order } });
+    done(res.order);
   };
+
+  const METHODS = [
+    { id: 'online', icon: CreditCard, title: 'Pay online', text: 'UPI, cards, netbanking or wallets via Razorpay' },
+    { id: 'cod', icon: Banknote, title: 'Cash on Delivery', text: 'Pay in cash or UPI when your order arrives' },
+  ];
 
   return (
     <main className="min-h-screen bg-ivory pb-24 pt-[6.75rem] lg:pt-[7.5rem]">
@@ -152,10 +172,35 @@ const Checkout = () => {
                     <button type="button" onClick={() => setStep(1)} className="shrink-0 text-xs font-semibold uppercase tracking-[0.18em] underline underline-offset-4">Change</button>
                   </div>
 
-                  <h2 className="mt-10 font-display text-2xl">Payment</h2>
-                  <p className="mt-3 text-sm leading-relaxed text-walnut">Pay securely with UPI, cards, netbanking or wallets through Razorpay. Your order is confirmed once the payment is verified.</p>
+                  <h2 className="mt-10 font-display text-2xl">Payment method</h2>
+                  <div className="mt-5 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Payment method">
+                    {METHODS.map((m) => {
+                      const on = method === m.id;
+                      const Icon = m.icon;
+                      return (
+                        <button
+                          key={m.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={on}
+                          onClick={() => { setMethod(m.id); setPayError(''); }}
+                          className={`relative flex items-start gap-4 border p-5 text-left transition-colors duration-300 ${on ? 'border-espresso bg-sand/40' : 'border-line hover:border-taupe'}`}
+                        >
+                          <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full transition-colors duration-300 ${on ? 'bg-espresso text-ivory' : 'bg-sand text-walnut'}`}><Icon size={17} strokeWidth={1.5} /></span>
+                          <span className="min-w-0 pr-6">
+                            <span className="block text-sm font-semibold text-espresso">{m.title}</span>
+                            <span className="mt-1 block text-xs leading-relaxed text-walnut">{m.text}</span>
+                          </span>
+                          <span className={`absolute right-4 top-4 grid h-5 w-5 place-items-center rounded-full border transition-colors ${on ? 'border-espresso bg-espresso text-ivory' : 'border-line'}`}>{on && <Check size={11} />}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
 
-                  <div className="mt-8">
+                  <AnimatePresence mode="wait">
+                  {method === 'online' ? (
+                  <motion.div key="online" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.35, ease: EASE }} className="mt-8">
+                    <p className="mb-5 text-sm leading-relaxed text-walnut">You will pay securely through Razorpay. Your order is confirmed once the payment is verified.</p>
                     <RazorpayCheckout
                       items={cart}
                       couponCode={appliedCoupon?.code}
@@ -164,9 +209,18 @@ const Checkout = () => {
                       onSuccess={onPaid}
                       onError={setPayError}
                     />
-                  </div>
+                  </motion.div>
+                  ) : (
+                  <motion.div key="cod" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.35, ease: EASE }} className="mt-8">
+                    <p className="mb-5 text-sm leading-relaxed text-walnut">Pay <span className="font-semibold text-espresso">{formatPrice(quote.total)}</span> in cash or by UPI to the delivery partner when your order arrives. Nothing is charged now.</p>
+                    <button type="button" onClick={placeCod} disabled={placing} className="btn-dark w-full">
+                      {placing ? <Spinner /> : <>Place order · pay on delivery</>}
+                    </button>
+                  </motion.div>
+                  )}
+                  </AnimatePresence>
                   {payError && <p className="mt-4 border-l-2 border-mocha bg-sand/50 px-4 py-3 text-sm text-espresso" role="alert">{payError}</p>}
-                  <p className="mt-5 flex items-center gap-2 text-xs text-walnut"><ShieldCheck size={14} strokeWidth={1.5} /> 256-bit encrypted. We never see or store your card details.</p>
+                  {method === 'online' && <p className="mt-5 flex items-center gap-2 text-xs text-walnut"><ShieldCheck size={14} strokeWidth={1.5} /> 256-bit encrypted. We never see or store your card details.</p>}
                 </motion.div>
               )}
             </AnimatePresence>

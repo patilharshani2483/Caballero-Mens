@@ -1,16 +1,14 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
-import AuthLayout from '../components/AuthLayout';
+import AuthLayout, { AuthField, FormError, PasswordField } from '../components/AuthLayout';
 import { Spinner, useSeo } from '../components/ui';
 
 const Login = () => {
-  const { login } = useStore();
+  const { login, adminLogin } = useStore();
   const navigate = useNavigate();
   const location = useLocation();
   const [form, setForm] = useState({ email: '', password: '' });
-  const [show, setShow] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   useSeo('Sign in');
@@ -20,32 +18,35 @@ const Login = () => {
     if (!form.email || !form.password) { setError('Please enter your email and password.'); return; }
     setBusy(true);
     setError('');
-    const res = await login(form.email.trim(), form.password);
+    const id = form.email.trim();
+    // A username (no @) is the store owner's login: send them straight to the admin panel.
+    if (!id.includes('@')) {
+      const admin = await adminLogin(id, form.password);
+      setBusy(false);
+      if (admin.success) navigate('/admin-portal', { replace: true });
+      else setError('Invalid email or password.');
+      return;
+    }
+    const res = await login(id, form.password);
     setBusy(false);
-    if (res.success) navigate(location.state?.from || '/account', { replace: true });
+    if (res.success) navigate(location.state?.from === '/checkout' ? '/checkout' : '/', { replace: true }); // home, unless mid-checkout
     else setError(res.message);
   };
 
   return (
-    <AuthLayout eyebrow="Welcome back" title="Sign in">
-      <form onSubmit={submit} className="space-y-7" noValidate>
-        <label className="block">
-          <span className="field-label">Email</span>
-          <input type="email" autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="field" />
-        </label>
-        <label className="block">
-          <span className="field-label">Password</span>
-          <span className="relative block">
-            <input type={show ? 'text' : 'password'} autoComplete="current-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} className="field pr-12" />
-            <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? 'Hide password' : 'Show password'} className="absolute right-0 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center text-walnut">
-              {show ? <EyeOff size={16} strokeWidth={1.5} /> : <Eye size={16} strokeWidth={1.5} />}
-            </button>
-          </span>
-        </label>
-        {error && <p className="border-l-2 border-mocha bg-sand/60 px-4 py-3 text-sm" role="alert">{error}</p>}
-        <button type="submit" disabled={busy} className="btn-dark w-full">{busy ? <Spinner /> : 'Sign in'}</button>
-        <p className="text-center text-sm text-walnut">
-          New to Caballero? <Link to="/signup" state={location.state} className="font-semibold text-espresso underline underline-offset-4">Create an account</Link>
+    <AuthLayout title="Welcome back" subtitle="Sign in to track orders, use saved addresses and check out faster.">
+      <form onSubmit={submit} className="space-y-4" noValidate>
+        <AuthField label="Email" type="email" autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+        <PasswordField label="Password" autoComplete="current-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+        <FormError>{error}</FormError>
+        {error && form.email.trim() && !form.email.includes('@') && (
+          <p className="text-sm text-walnut">
+            Store owner? Sign in at the <Link to="/admin-portal" className="font-semibold text-espresso underline underline-offset-4">Owner Portal</Link> instead.
+          </p>
+        )}
+        <button type="submit" disabled={busy} className="btn-dark !mt-6 w-full">{busy ? <Spinner /> : 'Sign in'}</button>
+        <p className="pt-2 text-center text-sm text-walnut">
+          New to Caballero? <Link to="/signup" state={location.state} replace className="font-semibold text-espresso underline underline-offset-4">Create an account</Link>
         </p>
       </form>
     </AuthLayout>

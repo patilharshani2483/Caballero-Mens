@@ -8,7 +8,47 @@ import ProductGallery from '../components/ProductGallery';
 import { OptionPickers, useProductOptions } from '../components/ProductOptions';
 import { QtyStepper } from '../components/CartDrawer';
 import { EASE, Reveal, Spinner, Stars, useSeo } from '../components/ui';
-import { categoryLabel, discountPct, formatPrice, priceFor, priceRangeFor, productId } from '../lib/catalog';
+import { categoryLabel, colorSiblings, discountPct, formatPrice, priceFor, priceRangeFor, productId } from '../lib/catalog';
+
+// Colourways that are separate products: each swatch opens that colour's page.
+const ColorFamily = ({ product, products }) => {
+  const family = colorSiblings(product, products);
+  const reduce = useReducedMotion();
+  if (family.length < 2) return null;
+  const prices = family.map((p) => Number(p.price) || 0);
+  const varied = Math.min(...prices) !== Math.max(...prices);
+  return (
+    <fieldset className="mb-7">
+      <legend className="mb-3 text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-walnut">
+        Colour — <span className="text-espresso">{product.colorName}</span>
+        <span className="ml-2 normal-case tracking-normal text-taupe">· {family.length} colours</span>
+      </legend>
+      <div className="flex flex-wrap gap-x-1 gap-y-2">
+        {family.map((p) => {
+          const pid = productId(p);
+          const on = pid === productId(product);
+          return (
+            <Link
+              key={pid}
+              to={`/product/${pid}`}
+              replace
+              aria-current={on ? 'true' : undefined}
+              aria-label={`${p.colorName}, ${formatPrice(p.price)}`}
+              title={`${p.colorName} · ${formatPrice(p.price)}`}
+              className="group flex w-14 flex-col items-center gap-1.5"
+            >
+              <span className="relative grid h-11 w-11 place-items-center">
+                {on && <motion.span layoutId={`swatch-${product.colorFamily}`} className="absolute inset-0 rounded-full border-[1.5px] border-espresso" transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 32 }} />}
+                <span className="h-8 w-8 rounded-full border border-espresso/15 shadow-[inset_0_-6px_10px_rgba(0,0,0,0.18)] transition-transform duration-300 group-hover:scale-110" style={{ background: p.colorHex || '#A99A89' }} />
+              </span>
+              {varied && <span className={`text-[0.62rem] tracking-wide ${on ? 'font-semibold text-espresso' : 'text-taupe'}`}>{formatPrice(p.price)}</span>}
+            </Link>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+};
 
 // Products with their own photo set (product.images) show exactly those
 // photos, whole. Otherwise the single photo is shown with two framed crops.
@@ -232,7 +272,7 @@ const ProductView = ({ product }) => {
               </p>
             </motion.div>
 
-            <motion.div variants={detailItem} id="product-options" className="mt-9"><OptionPickers product={product} opts={opts} /></motion.div>
+            <motion.div variants={detailItem} id="product-options" className="mt-9"><ColorFamily product={product} products={products} /><OptionPickers product={product} opts={opts} /></motion.div>
 
             <motion.div variants={detailItem} className="mt-8 flex items-center gap-4">
               <span className="text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-walnut">Quantity</span>

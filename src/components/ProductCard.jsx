@@ -4,12 +4,12 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { Heart, ArrowUpRight } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { productImage, productSrcSet } from '../lib/images';
-import { availableSizesFor, categoryLabel, colorsFor, discountPct, formatPrice, priceRangeFor, productId, sizeRangeFor } from '../lib/catalog';
+import { availableSizesFor, categoryLabel, colorSiblings, colorsFor, discountPct, formatPrice, priceRangeFor, productId, sizeRangeFor } from '../lib/catalog';
 import { EASE } from './ui';
 import { revealImage } from './motion';
 
 const ProductCard = ({ product, index = 0, priority = false }) => {
-  const { wishlist, toggleWishlist } = useStore();
+  const { wishlist, toggleWishlist, products } = useStore();
   const [hover, setHover] = useState(false);
   const [color, setColor] = useState(0);
   const id = productId(product);
@@ -17,6 +17,7 @@ const ProductCard = ({ product, index = 0, priority = false }) => {
   const sizes = sizeRangeFor(product);
   const available = availableSizesFor(product);
   const colors = colorsFor(product);
+  const family = colorSiblings(product, products);
   const range = priceRangeFor(product);
   const off = discountPct(product, range.min);
   const soldOut = product.inStock === false;
@@ -124,7 +125,7 @@ const ProductCard = ({ product, index = 0, priority = false }) => {
       </div>
 
       <div className="flex flex-1 flex-col px-1.5 pb-1.5 pt-3 sm:px-2">
-        <p className="text-[0.56rem] font-semibold uppercase tracking-[0.22em] text-taupe">{categoryLabel(product.category)}</p>
+        <p className="text-[0.56rem] font-semibold uppercase tracking-[0.22em] text-taupe">{categoryLabel(product.category)}{family.length > 1 && <span className="text-mocha"> · {family.length} colours</span>}</p>
         <h3 className="mb-2.5 mt-1 line-clamp-2 min-h-[2.6em] font-display text-[1.12rem] font-semibold leading-snug sm:line-clamp-1 sm:min-h-0 sm:truncate text-espresso sm:text-[1.25rem]">
           <Link to={`/product/${id}`} className="transition-colors hover:text-mocha">{product.name}</Link>
         </h3>

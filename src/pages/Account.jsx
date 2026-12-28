@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, Navigate, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { LogOut, Pencil, Trash2, Package } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
@@ -102,8 +102,59 @@ const Addresses = () => {
   );
 };
 
+const REASONS = ['Changed my mind', 'Ordered the wrong size', 'Found a better price', 'Delivery is taking too long', 'Other'];
+
+const statusLabel = (o) => (o.paymentMethod === 'COD' && o.status === 'Pending' ? 'Confirmed · Pay on delivery' : o.status);
+
+const refundNote = (o) => {
+  if (o.status !== 'Cancelled') return null;
+  if (o.refund?.status === 'Started') return `Refund of ${formatPrice(o.refund.amount)} started. It reaches your original payment method in 5–7 working days.`;
+  if (o.refund?.status === 'Pending') return `Your refund of ${formatPrice(o.refund.amount)} is being processed. We will update you shortly.`;
+  if (o.refund?.status === 'Not needed') return 'Test payment – no money was taken.';
+  return o.paymentMethod === 'COD' ? 'Nothing to pay – this was a Cash on Delivery order.' : null;
+};
+
+// Inline "are you sure?" panel with a reason, shown under the order.
+const CancelPanel = ({ order, onDone, onClose }) => {
+  const { cancelOrder, notify } = useStore();
+  const [reason, setReason] = useState(REASONS[0]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const confirm = async () => {
+    setBusy(true);
+    setError('');
+    const res = await cancelOrder(order.id, reason);
+    setBusy(false);
+    if (!res.success) { setError(res.message); return; }
+    notify(`Order ${order.id} cancelled`);
+    onDone(res.order);
+  };
+  return (
+    <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.4, ease: EASE }} className="overflow-hidden">
+      <div className="border-t border-line bg-sand/30 px-5 py-5">
+        <p className="font-display text-xl">Cancel this order?</p>
+        <p className="mt-1 text-sm text-walnut">
+          {order.paymentMethod === 'COD' || order.status === 'Pending' ? 'Nothing has been charged, so there is nothing to refund.' : `We will refund ${formatPrice(order.total)} to your original payment method.`}
+        </p>
+        <label className="mt-4 block max-w-sm">
+          <span className="field-label">Reason</span>
+          <select value={reason} onChange={(e) => setReason(e.target.value)} className="field cursor-pointer">
+            {REASONS.map((r) => <option key={r}>{r}</option>)}
+          </select>
+        </label>
+        {error && <p className="mt-3 border-l-2 border-mocha bg-sand/70 px-4 py-2 text-sm" role="alert">{error}</p>}
+        <div className="mt-5 flex flex-wrap gap-3">
+          <button type="button" onClick={confirm} disabled={busy} className="btn-primary">{busy ? <Spinner /> : 'Yes, cancel order'}</button>
+          <button type="button" onClick={onClose} disabled={busy} className="btn-outline">Keep order</button>
+        </div>
+      </div>
+    </motion.div>
+  );
+};
+
 const Orders = () => {
   const { user, fetchUserOrders } = useStore();
+  const [cancelling, setCancelling] = useState(null);
   const [orders, setOrders] = useState(null);
   useEffect(() => {
     let live = true;
@@ -133,8 +184,9 @@ const Orders = () => {
               <p><span className="text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-walnut">Placed</span><br />{new Date(o.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
               <p><span className="text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-walnut">Total</span><br />{formatPrice(o.total)}</p>
             </div>
-            <span className={`px-3 py-1.5 text-[0.6rem] font-semibold uppercase tracking-[0.2em] ${o.status === 'Delivered' ? 'bg-espresso text-ivory' : 'bg-champagne/40 text-espresso'}`}>{o.status}</span>
+            <span className={`px-3 py-1.5 text-[0.6rem] font-semibold uppercase tracking-[0.2em] ${o.status === 'Delivered' ? 'bg-espresso text-ivory' : o.status === 'Cancelled' ? 'border border-mocha/40 text-mocha' : 'bg-champagne/40 text-espresso'}`}>{statusLabel(o)}</span>
           </div>
+          {refundNote(o) && <p className="border-b border-line px-5 py-3 text-sm text-walnut">{refundNote(o)}</p>}
           <ul className="divide-y divide-line px-5">
             {o.items.map((i, idx) => (
               <li key={idx} className="flex items-center gap-4 py-4 text-sm">
@@ -147,6 +199,20 @@ const Orders = () => {
               </li>
             ))}
           </ul>
+          {['Pending', 'Paid'].includes(o.status) && cancelling !== o.id && (
+            <div className="border-t border-line px-5 py-3 text-right">
+              <button type="button" onClick={() => setCancelling(o.id)} className="text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-walnut underline underline-offset-4 transition-colors hover:text-mocha">Cancel order</button>
+            </div>
+          )}
+          <AnimatePresence initial={false}>
+            {cancelling === o.id && (
+              <CancelPanel
+                order={o}
+                onClose={() => setCancelling(null)}
+                onDone={(updated) => { setOrders((list) => list.map((x) => (x.id === updated.id ? updated : x))); setCancelling(null); }}
+              />
+            )}
+          </AnimatePresence>
         </li>
       ))}
     </ul>
@@ -155,9 +221,13 @@ const Orders = () => {
 
 const Account = () => {
   const { user, logout } = useStore();
+  const navigate = useNavigate();
+  // Leave the page first: signing out here would otherwise bounce to the sign-in screen.
+  const signOut = () => { navigate('/', { replace: true }); setTimeout(logout, 0); };
   const [params, setParams] = useSearchParams();
   const tab = TABS.some((t) => t.key === params.get('tab')) ? params.get('tab') : 'orders';
   useSeo('My account');
+  if (!user && !window.location.pathname.startsWith('/account')) return null; // signed out and already leaving
   if (!user) return <Navigate to="/login" replace state={{ from: `/account${tab !== 'orders' ? `?tab=${tab}` : ''}` }} />;
 
   return (
@@ -168,7 +238,7 @@ const Account = () => {
             <p className="eyebrow">My account</p>
             <h1 className="display-md mt-4">Hello, {user.name.split(' ')[0]}.</h1>
           </div>
-          <button type="button" onClick={logout} className="flex items-center gap-2 self-start text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-walnut hover:text-espresso sm:self-auto"><LogOut size={14} /> Sign out</button>
+          <button type="button" onClick={signOut} className="flex items-center gap-2 self-start text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-walnut hover:text-espresso sm:self-auto"><LogOut size={14} /> Sign out</button>
         </div>
         <div className="mt-8 grid gap-10 lg:grid-cols-12">
           <nav className="flex gap-1 overflow-x-auto scrollbar-none lg:col-span-3 lg:flex-col" aria-label="Account sections">

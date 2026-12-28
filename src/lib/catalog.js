@@ -61,6 +61,11 @@ export const colorsFor = (p) => {
   return [];
 };
 
+// Colourways sold as separate products (each with its own photos and price)
+// share a colorFamily; each carries its own colorName and colorHex.
+export const colorSiblings = (p, products = []) =>
+  p?.colorFamily ? products.filter((x) => x.colorFamily === p.colorFamily && x.inStock !== false || productId(x) === productId(p)) : [];
+
 export const discountPct = (p, price = p?.price) => {
   const mrp = Number(p?.originalPrice || p?.mrp);
   return mrp && mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0;

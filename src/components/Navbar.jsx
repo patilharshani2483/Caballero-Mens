@@ -183,6 +183,7 @@ const Announcements = () => {
 const Navbar = () => {
   const { cartCount, wishlist, user, logout, setCartOpen } = useStore();
   const { pathname, search: query } = useLocation();
+  const navigate = useNavigate();
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const lastY = useRef(0);
@@ -359,7 +360,7 @@ const Navbar = () => {
           {user ? (
             <div className="flex items-center justify-between">
               <Link to="/account" className="flex items-center gap-3 text-sm"><User size={18} strokeWidth={1.4} /> {user.name}</Link>
-              <button type="button" onClick={logout} className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-walnut"><LogOut size={14} /> Sign out</button>
+              <button type="button" onClick={() => { navigate('/', { replace: true }); setTimeout(logout, 0); }} className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-walnut"><LogOut size={14} /> Sign out</button>
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-3">

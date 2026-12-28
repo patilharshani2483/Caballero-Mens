@@ -20,6 +20,7 @@ export const StoreProvider = ({ children }) => {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [productsError, setProductsError] = useState('');
+  const [loadFailures, setLoadFailures] = useState(0); // drives the automatic retry
   // Signed-in state only counts with a server-issued token. Sessions saved by
   // older versions of the site (no token) are cleared, so they sign in again.
   const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(() => {
@@ -58,11 +59,14 @@ export const StoreProvider = ({ children }) => {
       if (data.success) {
         setProducts(data.data);
         setProductsError('');
+        setLoadFailures(0);
       } else {
         setProductsError('We could not load the collection.');
+        setLoadFailures((n) => n + 1);
       }
     } catch {
       setProductsError('The store is temporarily unavailable. Please try again shortly.');
+      setLoadFailures((n) => n + 1);
     }
     lastFetch.current = Date.now();
     setLoading(false);
@@ -81,6 +85,17 @@ export const StoreProvider = ({ children }) => {
     fetchProducts();
     fetchAvailableCoupons();
   }, [fetchProducts, fetchAvailableCoupons]);
+
+  // If the catalogue failed to load (backend still starting, network blip),
+  // keep retrying quietly — 3s, 6s, 9s… up to every 15s — and right away when
+  // the connection comes back, so the shop recovers without a manual refresh.
+  useEffect(() => {
+    if (!loadFailures) return undefined;
+    const timer = setTimeout(fetchProducts, Math.min(15000, 3000 * loadFailures));
+    const onOnline = () => fetchProducts();
+    window.addEventListener('online', onOnline);
+    return () => { clearTimeout(timer); window.removeEventListener('online', onOnline); };
+  }, [loadFailures, fetchProducts]);
 
   // Refresh when the shopper returns to the tab (replaces 5-second polling).
   useEffect(() => {
@@ -216,10 +231,10 @@ export const StoreProvider = ({ children }) => {
     try {
       const data = await apiFetch('/products', { method: 'POST', body: formData });
       if (data.success) { setProducts((prev) => [data.data, ...prev]); return { success: true, data: data.data }; }
-      return { success: false };
+      return { success: false, message: data.message };
     } catch (err) {
       console.error(err);
-      return { success: false };
+      return { success: false, message: 'Could not reach the server.' };
     }
   };
 
@@ -230,9 +245,9 @@ export const StoreProvider = ({ children }) => {
         setProducts((prev) => prev.map((p) => (p._id === id || p.id === id ? data.data : p)));
         return { success: true };
       }
-      return { success: false };
+      return { success: false, message: data.message };
     } catch {
-      return { success: false };
+      return { success: false, message: 'Could not reach the server.' };
     }
   };
 
@@ -286,6 +301,16 @@ export const StoreProvider = ({ children }) => {
       return data.success ? data.data : [];
     } catch {
       return [];
+    }
+  };
+
+  const cancelOrder = async (orderId, reason) => {
+    if (!user) return { success: false, message: 'Please sign in again.' };
+    try {
+      const data = await apiFetch(`/users/${user.id}/orders/${orderId}/cancel`, { method: 'POST', body: { reason } });
+      return data.success ? { success: true, order: data.data } : { success: false, message: data.message || 'We could not cancel this order.' };
+    } catch {
+      return { success: false, message: 'We could not reach the store. Please try again.' };
     }
   };
 
@@ -399,7 +424,7 @@ export const StoreProvider = ({ children }) => {
         availableCoupons, fetchAvailableCoupons,
         placeOrder, finishOrder, submitReview,
         quickViewProduct, setQuickViewProduct,
-        deleteReview, fetchUserOrders,
+        deleteReview, fetchUserOrders, cancelOrder,
         toast, notify,
       }}
     >

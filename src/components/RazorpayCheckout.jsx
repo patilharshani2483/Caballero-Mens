@@ -5,6 +5,7 @@ import { formatPrice } from '../lib/catalog';
 import { Modal, Spinner } from './ui';
 
 // Only the PUBLIC key id is ever used in the browser. The secret stays on the server.
+// The server sends the key id with each order; this build-time value is a fallback.
 const RAZORPAY_KEY_ID = import.meta.env.VITE_RAZORPAY_KEY_ID;
 
 const loadScript = () =>
@@ -31,7 +32,7 @@ const RazorpayCheckout = ({ items, couponCode, amount, prefill, onSuccess, onErr
   const [busy, setBusy] = useState(false);
   const [testOrder, setTestOrder] = useState(null);
 
-  useEffect(() => { if (RAZORPAY_KEY_ID) loadScript(); }, []);
+  useEffect(() => { loadScript(); }, []);
 
   const pay = async () => {
     setBusy(true);
@@ -48,17 +49,18 @@ const RazorpayCheckout = ({ items, couponCode, amount, prefill, onSuccess, onErr
         setBusy(false);
         return;
       }
-      if (!RAZORPAY_KEY_ID) throw new Error('Online payment is not configured yet (missing VITE_RAZORPAY_KEY_ID).');
+      const key = order.key || RAZORPAY_KEY_ID;
+      if (!key) throw new Error('Online payment is not configured yet.');
 
       const ok = await loadScript();
       if (!ok) throw new Error('The payment window could not be loaded. Check your connection and try again.');
 
       const rzp = new window.Razorpay({
-        key: RAZORPAY_KEY_ID,
+        key,
         amount: order.amount,
         currency: order.currency,
         name: 'Caballero Casual',
-        description: 'Premium menswear',
+        description: order.test ? 'Test payment – no real money' : 'Premium menswear',
         image: '/favicon.svg',
         order_id: order.id,
         prefill: { name: prefill?.name, email: prefill?.email, contact: prefill?.phone },

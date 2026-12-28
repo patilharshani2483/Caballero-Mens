@@ -1,25 +1,148 @@
-import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { useId, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { motion, useReducedMotion } from 'framer-motion';
+import { Eye, EyeOff } from 'lucide-react';
 import { EASE, Logo, MaskText } from './ui';
 import { unsplash, EDITORIAL } from '../lib/images';
 
-const AuthLayout = ({ eyebrow, title, children, image = EDITORIAL.suit }) => (
-  <main className="grid min-h-[100svh] lg:grid-cols-12">
-    <div className="relative hidden overflow-hidden lg:col-span-6 lg:block xl:col-span-7">
-      <motion.img initial={{ scale: 1.15 }} animate={{ scale: 1 }} transition={{ duration: 2.2, ease: EASE }} src={unsplash(image, 1400)} alt="" className="img-cover absolute inset-0" />
-      <div className="absolute inset-0 bg-gradient-to-t from-espresso/70 via-espresso/5 to-espresso/45" />
-      <div className="absolute left-10 top-10"><Link to="/" aria-label="Home"><Logo light /></Link></div>
-      <p className="absolute bottom-12 left-10 max-w-sm font-display text-3xl italic leading-snug text-ivory">“Elegance is not standing out, but being remembered.”</p>
-    </div>
-    <div className="flex flex-col justify-center px-6 pb-16 pt-10 sm:px-12 lg:col-span-6 lg:px-16 lg:pt-16 xl:col-span-5 xl:px-20">
-      <Link to="/" aria-label="Home" className="mb-14 self-start lg:hidden"><Logo /></Link>
-      <p className="eyebrow">{eyebrow}</p>
-      <MaskText as="h1" lines={[title]} className="display-md mt-4" animateOnMount />
-      <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: EASE, delay: 0.3 }} className="mt-10 w-full max-w-md">
+const TABS = [
+  { to: '/login', label: 'Sign in' },
+  { to: '/signup', label: 'Create account' },
+];
+
+// Boxed field whose label floats up on focus or once filled; a champagne
+// rule draws across the bottom edge while the field has focus.
+export const AuthField = ({ label, error, className = '', children, ...props }) => {
+  const id = useId();
+  return (
+    <div className={className}>
+      <div className="relative">
+        <input
+          id={id}
+          placeholder=" "
+          aria-invalid={!!error}
+          aria-describedby={error ? `${id}-err` : undefined}
+          {...props}
+          className={`peer block h-14 w-full border bg-white/55 px-4 pb-1.5 pt-6 text-[0.95rem] text-espresso transition-colors duration-300 focus:bg-white focus:outline-none focus:ring-0 ${children ? 'pr-12' : ''} ${error ? 'border-mocha' : 'border-line hover:border-taupe focus:border-espresso/40'}`}
+        />
+        <label
+          htmlFor={id}
+          className="pointer-events-none absolute left-4 top-1/2 origin-left -translate-y-1/2 text-[0.9rem] text-taupe transition-all duration-300 ease-lux peer-focus:top-[1.05rem] peer-focus:text-[0.6rem] peer-focus:font-semibold peer-focus:uppercase peer-focus:tracking-[0.2em] peer-focus:text-mocha peer-[:not(:placeholder-shown)]:top-[1.05rem] peer-[:not(:placeholder-shown)]:text-[0.6rem] peer-[:not(:placeholder-shown)]:font-semibold peer-[:not(:placeholder-shown)]:uppercase peer-[:not(:placeholder-shown)]:tracking-[0.2em] peer-[:not(:placeholder-shown)]:text-walnut"
+        >
+          {label}
+        </label>
+        <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 bg-champagne transition-transform duration-500 ease-lux peer-focus:scale-x-100" />
         {children}
-      </motion.div>
+      </div>
+      {error && <p id={`${id}-err`} className="field-error">{error}</p>}
     </div>
-  </main>
-);
+  );
+};
+
+export const PasswordField = (props) => {
+  const [show, setShow] = useState(false);
+  return (
+    <AuthField {...props} type={show ? 'text' : 'password'}>
+      <button
+        type="button"
+        onClick={() => setShow((s) => !s)}
+        aria-label={show ? 'Hide password' : 'Show password'}
+        className="absolute right-1 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center text-walnut transition-colors hover:text-espresso"
+      >
+        {show ? <EyeOff size={16} strokeWidth={1.5} /> : <Eye size={16} strokeWidth={1.5} />}
+      </button>
+    </AuthField>
+  );
+};
+
+export const FormError = ({ children }) =>
+  children ? <p className="border-l-2 border-mocha bg-sand/70 px-4 py-3 text-sm" role="alert">{children}</p> : null;
+
+// focus: object-position that keeps the model's face in frame at every crop.
+const AuthLayout = ({ title, subtitle, children, image = EDITORIAL.office, focus = '50% 0%', quote = 'Elegance is not standing out, but being remembered.' }) => {
+  const { pathname, state } = useLocation();
+  const reduce = useReducedMotion();
+  return (
+    <main className="min-h-[100svh] bg-ivory lg:grid lg:grid-cols-12">
+      {/* Photo: a short band on phones, a framed panel beside the form on desktop. */}
+      <div className="relative h-[30svh] min-h-[190px] overflow-hidden bg-espresso lg:sticky lg:top-0 lg:col-span-5 lg:h-[100svh] xl:col-span-6">
+        <motion.div
+          className="absolute inset-0"
+          initial={reduce ? false : { clipPath: 'inset(0 0 100% 0)' }}
+          animate={{ clipPath: 'inset(0 0 0% 0)' }}
+          transition={{ duration: 1.1, ease: EASE }}
+        >
+          <motion.img
+            key={image}
+            initial={reduce ? false : { scale: 1.18 }}
+            animate={{ scale: 1.04 }}
+            transition={{ duration: 2.4, ease: EASE }}
+            src={unsplash(image, 1200)}
+            alt=""
+            className="img-cover absolute inset-0"
+            style={{ objectPosition: focus }}
+          />
+        </motion.div>
+        <div className="absolute inset-0 bg-gradient-to-b from-espresso/60 via-espresso/10 to-espresso/75" />
+        <Link to="/" aria-label="Caballero Casual home" className="absolute left-5 top-5 sm:left-8 sm:top-7 lg:left-10 lg:top-10"><Logo light /></Link>
+        <motion.figure
+          initial={reduce ? false : { opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1, ease: EASE, delay: 0.7 }}
+          className="absolute bottom-10 left-10 right-10 hidden max-w-md lg:block"
+        >
+          <span className="mb-5 block h-px w-12 bg-champagne" />
+          <blockquote className="font-display text-[1.9rem] italic leading-snug text-ivory xl:text-[2.2rem]">“{quote}”</blockquote>
+          <figcaption className="mt-4 text-[0.6rem] font-semibold uppercase tracking-[0.32em] text-champagne">Caballero Casual · Dress Beyond Ordinary</figcaption>
+        </motion.figure>
+      </div>
+
+      <div className="relative -mt-5 flex flex-col bg-ivory px-5 pb-12 pt-7 min-[400px]:px-7 sm:px-12 lg:col-span-7 lg:mt-0 lg:min-h-[100svh] lg:justify-center lg:px-16 lg:py-12 xl:col-span-6 xl:px-24">
+        <div className="mx-auto w-full max-w-[27rem]">
+          {/* Sliding switch between the two pages. */}
+          <nav aria-label="Account" className="relative grid grid-cols-2 border border-line p-1">
+            {TABS.map((t) => {
+              const active = pathname === t.to;
+              return (
+                <Link
+                  key={t.to}
+                  to={t.to}
+                  state={state}
+                  replace
+                  aria-current={active ? 'page' : undefined}
+                  className={`relative z-10 py-2.5 text-center text-[0.65rem] font-semibold uppercase tracking-[0.22em] transition-colors duration-500 ${active ? 'text-ivory' : 'text-walnut hover:text-espresso'}`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="auth-tab"
+                      className="absolute inset-0 -z-10 bg-espresso"
+                      transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 380, damping: 34 }}
+                    />
+                  )}
+                  {t.label}
+                </Link>
+              );
+            })}
+          </nav>
+
+          <MaskText as="h1" lines={[title]} className="mt-8 font-display text-[2.3rem] leading-[1.05] text-espresso sm:text-[2.7rem]" animateOnMount />
+          {subtitle && (
+            <motion.p initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: 0.25 }} className="mt-2 text-sm leading-relaxed text-walnut">
+              {subtitle}
+            </motion.p>
+          )}
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, ease: EASE, delay: 0.2 }}
+            className="mt-7"
+          >
+            {children}
+          </motion.div>
+        </div>
+      </div>
+    </main>
+  );
+};
 
 export default AuthLayout;

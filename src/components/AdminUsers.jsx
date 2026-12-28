@@ -77,16 +77,16 @@ const AdminUsers = () => {
   if (loading) return <div>Loading...</div>;
 
   return (
-    <div className="bg-white rounded-3xl shadow-sm p-8 border border-beige/50">
+    <div className="bg-[#FBF9F5] rounded-[22px] shadow-card p-8 border border-beige/50">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
         <div>
-          <h2 className="font-serif text-2xl text-charcoal">Marketing Hub</h2>
-          <p className="text-[10px] tracking-widest uppercase text-stone-400 mt-1">Manage & Reach your customers</p>
+          <h2 className="font-serif text-2xl text-charcoal">Customers</h2>
+          <p className="text-[10px] tracking-[0.22em] uppercase text-taupe mt-1">Manage & Reach your customers</p>
         </div>
         <div className="flex items-center gap-3">
           <button 
             onClick={handleWhatsAppAll}
-            className="flex items-center gap-2 bg-green-500 text-white px-4 py-2.5 rounded-xl text-xs font-bold hover:bg-green-600 transition-all shadow-md shadow-green-200"
+            className="flex items-center gap-2 bg-espresso text-ivory px-5 py-2.5 rounded-full text-[0.65rem] uppercase tracking-[0.22em] font-semibold hover:bg-mocha transition-all shadow-card"
           >
             <Send size={14} /> Broadcast All
           </button>
@@ -94,15 +94,15 @@ const AdminUsers = () => {
       </div>
 
       {/* Broadcast Template */}
-      <div className="mb-8 p-5 bg-stone-50 rounded-2xl border border-stone-100">
-        <label className="text-[10px] uppercase tracking-widest text-stone-400 mb-2 block font-bold">WhatsApp Message Template</label>
+      <div className="mb-8 p-5 bg-ivory rounded-xl border border-line">
+        <label className="text-[10px] uppercase tracking-[0.22em] text-taupe mb-2 block font-semibold">WhatsApp Message Template</label>
         <textarea 
           value={broadcastMsg}
           onChange={(e) => setBroadcastMsg(e.target.value)}
           placeholder="Type your marketing message here... Use {name} for personalization."
-          className="w-full bg-white border border-stone-200 rounded-xl p-4 text-sm focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none transition-all resize-none h-24"
+          className="w-full bg-[#FBF9F5] border border-line rounded-xl p-4 text-sm focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none transition-all resize-none h-24"
         />
-        <p className="text-[9px] text-stone-400 mt-2 italic">* {users.length} customers will receive this message if you click Broadcast.</p>
+        <p className="text-[9px] text-taupe mt-2 italic">* {users.length} customers will receive this message if you click Broadcast.</p>
       </div>
 
       {users.length === 0 ? (
@@ -110,8 +110,8 @@ const AdminUsers = () => {
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full">
-            <thead className="bg-stone-50 border-b border-stone-100">
-              <tr className="text-[10px] uppercase tracking-widest text-stone-400">
+            <thead className="bg-ivory border-b border-line">
+              <tr className="text-[10px] uppercase tracking-[0.22em] text-taupe">
                 <th className="text-left p-4">Name</th>
                 <th className="text-left p-4">Contact Detail</th>
                 <th className="text-left p-4">
@@ -123,10 +123,10 @@ const AdminUsers = () => {
             </thead>
             <tbody>
                {users.map(user => (
-                <tr key={user.id} className="border-b border-stone-50 hover:bg-stone-50/30 transition-colors">
+                <tr key={user.id} className="border-b border-line hover:bg-sand/50/30 transition-colors">
                   <td className="p-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-beige flex items-center justify-center text-brown font-bold text-xs">
+                      <div className="w-8 h-8 rounded-full bg-beige flex items-center justify-center text-brown font-semibold text-xs">
                         {user.name.charAt(0).toUpperCase()}
                       </div>
                       <span className="font-medium text-charcoal">{user.name}</span>
@@ -135,11 +135,11 @@ const AdminUsers = () => {
                   <td className="p-4">
                     <div className="flex flex-col gap-0.5">
                       <div className="flex items-center gap-2 text-charcoal group">
-                        <Mail size={12} className="text-stone-300" />
+                        <Mail size={12} className="text-taupe" />
                         <span className="text-xs">{user.email}</span>
                       </div>
                       {user.phone && (
-                        <div className="flex items-center gap-2 text-stone-500">
+                        <div className="flex items-center gap-2 text-walnut">
                           <MessageCircle size={12} className="text-green-400" />
                           <span className="text-[11px]">{user.phone}</span>
                         </div>
@@ -148,8 +148,8 @@ const AdminUsers = () => {
                   </td>
                   <td className="p-4">
                     <div className="flex items-center gap-2">
-                      <Clock size={12} className="text-stone-300" />
-                      <span className="text-xs text-stone-600">
+                      <Clock size={12} className="text-taupe" />
+                      <span className="text-xs text-walnut">
                         {user.lastLogin ? new Date(user.lastLogin).toLocaleString() : 'Never'}
                       </span>
                     </div>
@@ -165,7 +165,7 @@ const AdminUsers = () => {
                       </button>
                       <button
                         onClick={() => handleDelete(user.id)}
-                        className="p-2 bg-red-50 text-red-500 rounded-lg hover:bg-red-500 hover:text-white transition-all"
+                        className="p-2 bg-mocha/10 text-mocha rounded-lg hover:bg-mocha/100 hover:text-white transition-all"
                         title="Delete User"
                       >
                         <Trash2 size={16} />

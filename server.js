@@ -54,6 +54,11 @@ const paymentsDisabled = mockMode && auth.IS_HOSTED && process.env.ALLOW_MOCK_PA
 if (paymentsDisabled) console.warn('⛔ Payments are not set up: add Razorpay keys (or ALLOW_MOCK_PAYMENTS=true for a demo)');
 else if (mockMode) console.log('🔧 Running in MOCK PAYMENT mode – no real charges will be made');
 else console.log('✅ Real Razorpay mode – payments will be processed');
+// rzp_test_ keys take Razorpay test payments: no real money moves.
+const testKeys = !mockMode && String(process.env.RAZORPAY_KEY_ID).startsWith('rzp_test_');
+if (testKeys) console.log('🧪 Razorpay TEST keys – use Razorpay test cards/UPI, no real money moves');
+// Constant-time compare for Razorpay signatures.
+const sameSig = (a, b) => typeof a === 'string' && typeof b === 'string' && a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
 const PAYMENTS_OFF_MESSAGE = 'Online payment is not available yet. Please try again later.';
 
 // ── Server-side pricing (never trust amounts sent by the browser) ──────
@@ -250,9 +255,57 @@ app.get('/api/users/:id/orders', auth.requireSelf, h(async (req, res) => {
   res.json({ success: true, data: (await db.list('orders')).filter(o => o.userId === req.params.id) });
 }));
 
+// A customer can cancel their own order until it ships.
+app.post('/api/users/:id/orders/:orderId/cancel', auth.requireSelf, h(async (req, res) => {
+  const order = await db.get('orders', req.params.orderId);
+  if (!order || order.userId !== req.params.id) return res.status(404).json({ success: false, message: 'Order not found.' });
+  if (!CANCELLABLE.includes(order.status))
+    return res.status(409).json({ success: false, message: order.status === 'Cancelled' ? 'This order is already cancelled.' : 'This order has already shipped, so it can no longer be cancelled. Please contact us for a return.' });
+  const updated = await cancelOrder(order, 'customer', req.body?.reason);
+  res.json({ success: true, data: updated });
+}));
+
 // ──────────────────────────────── PRODUCT ROUTES ─────────────────────────────
 // Files stay in memory and are handed to saveUpload (disk locally, Vercel Blob when hosted).
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 4 * 1024 * 1024 } });
+const MAX_PHOTOS = 8;
+const productUpload = upload.fields([{ name: 'image', maxCount: 1 }, { name: 'images', maxCount: MAX_PHOTOS }]);
+const badRequest = (message) => Object.assign(new Error(message), { status: 400 });
+
+// An existing photo kept in the gallery: only site images, uploads or https links.
+const safeImageRef = (u) => typeof u === 'string' && u.length < 600 &&
+  (/^\/(products|uploads)\/[\w./-]+$/.test(u) || /^https:\/\/[^\s"'<>]+$/.test(u) || /^http:\/\/localhost:5000\/uploads\/[\w./-]+$/.test(u));
+
+// gallery = JSON list in display order: { url } keeps a photo, { file: n } is the n-th uploaded "images" file.
+async function buildGallery(req) {
+  if (req.body.gallery === undefined) return null;
+  let list;
+  try { list = JSON.parse(req.body.gallery); } catch { throw badRequest('Photo list is invalid.'); }
+  if (!Array.isArray(list) || list.length > MAX_PHOTOS) throw badRequest(`Add up to ${MAX_PHOTOS} photos.`);
+  const files = req.files?.images || [];
+  const images = [], imageLabels = [];
+  for (const g of list) {
+    let url;
+    if (Number.isInteger(g?.file) && files[g.file]) url = await saveUpload(files[g.file]);
+    else if (safeImageRef(g?.url)) url = g.url;
+    else throw badRequest('One of the photos could not be read. Please add it again.');
+    images.push(url);
+    imageLabels.push(String(g?.label || '').trim().slice(0, 60));
+  }
+  return { images, imageLabels };
+}
+
+// Colour variants: products sharing a colour group show as swatches of each other.
+function colourFields(body) {
+  const out = {};
+  if (body.colorFamily !== undefined) {
+    const f = String(body.colorFamily).trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+    out.colorFamily = f || undefined;
+  }
+  if (body.colorName !== undefined) out.colorName = String(body.colorName).trim().slice(0, 30) || undefined;
+  if (body.colorHex !== undefined) out.colorHex = /^#[0-9a-f]{6}$/i.test(body.colorHex) ? body.colorHex : undefined;
+  return out;
+}
 
 app.get('/api/products', h(async (req, res) => {
   const products = await db.list('products');
@@ -265,17 +318,23 @@ app.get('/api/products/:id', h(async (req, res) => {
   res.json({ success: true, data: product });
 }));
 
-app.post('/api/products', auth.requireAdmin, upload.single('image'), h(async (req, res) => {
+app.post('/api/products', auth.requireAdmin, productUpload, h(async (req, res) => {
   const { name, category, price, originalPrice, description, badge, inStock, noOffers, applicableCoupon } = req.body;
+  if (!String(name || '').trim() || !(Number(price) > 0)) throw badRequest('Name and a price are required.');
   const sizes = parseSizes(req.body.sizes);
   const sizePrices = parseSizePrices(req.body.sizePrices);
-  const imageUrl = (await saveUpload(req.file)) || '';
+  const gallery = await buildGallery(req);
+  const imageUrl = gallery?.images[0] || (await saveUpload(req.files?.image?.[0])) || '';
+  if (!imageUrl) throw badRequest('Add at least one photo.');
+  const colour = Object.fromEntries(Object.entries(colourFields(req.body)).filter(([, v]) => v !== undefined));
   const newProduct = {
     id: `prod-${Date.now()}`,
     name, category,
     price: Number(price),
     originalPrice: originalPrice ? Number(originalPrice) : null,
     image: imageUrl,
+    ...(gallery && gallery.images.length > 1 ? gallery : {}),
+    ...colour,
     description: description || '',
     badge: badge || '',
     inStock: inStock !== undefined ? (inStock === 'true' || inStock === true) : true,
@@ -292,11 +351,21 @@ app.post('/api/products', auth.requireAdmin, upload.single('image'), h(async (re
   res.status(201).json({ success: true, data: newProduct });
 }));
 
-app.put('/api/products/:id', auth.requireAdmin, upload.single('image'), h(async (req, res) => {
+app.put('/api/products/:id', auth.requireAdmin, productUpload, h(async (req, res) => {
   const existing = await db.get('products', req.params.id);
   if (!existing) return res.status(404).json({ success: false, message: 'Product not found' });
-  const updates = { ...req.body };
+  const updates = { ...req.body, ...colourFields(req.body) };
   delete updates.id;
+  delete updates.gallery;
+  const gallery = await buildGallery(req);
+  if (gallery) {
+    if (!gallery.images.length) throw badRequest('Keep at least one photo.');
+    updates.image = gallery.images[0];
+    updates.images = gallery.images.length > 1 ? gallery.images : undefined;
+    updates.imageLabels = gallery.images.length > 1 ? gallery.imageLabels : undefined;
+    delete updates.imageUrl;
+  }
+  req.file = req.files?.image?.[0];
   if (updates.price) updates.price = Number(updates.price);
   if (updates.originalPrice) updates.originalPrice = Number(updates.originalPrice);
   if (updates.noOffers !== undefined) updates.noOffers = updates.noOffers === 'true' || updates.noOffers === true;
@@ -374,6 +443,34 @@ app.delete('/api/coupons/:id', auth.requireAdmin, h(async (req, res) => {
 }));
 
 // ──────────────────────────────── ORDER ROUTES ───────────────────────────────
+const ORDER_STATUSES = ['Pending', 'Paid', 'Shipped', 'Delivered', 'Cancelled'];
+const CANCELLABLE = ['Pending', 'Paid'];
+
+// Marks an order Cancelled and, for a real online payment, asks Razorpay to refund it.
+const cancelOrder = async (order, by, reason) => {
+  const paymentId = order.paymentDetails?.paymentId;
+  let refund = null;
+  if (order.paymentMethod === 'Razorpay' && order.status !== 'Pending') {
+    if (mockMode || !paymentId || String(paymentId).startsWith('mock_')) {
+      refund = { status: 'Not needed', note: 'Test payment – no real money was taken.' };
+    } else {
+      try {
+        const r = await razorpay.payments.refund(paymentId, { amount: Math.round(order.total * 100), notes: { order: order.id } });
+        refund = { status: 'Started', id: r.id, amount: order.total, at: new Date().toISOString() };
+      } catch (err) {
+        console.error('Razorpay refund failed:', err?.error?.description || err?.message);
+        refund = { status: 'Pending', amount: order.total, note: 'Automatic refund failed – refund it from the Razorpay dashboard.' };
+      }
+    }
+  }
+  const updated = {
+    ...order, status: 'Cancelled', cancelledAt: new Date().toISOString(), cancelledBy: by,
+    cancelReason: String(reason || '').trim().slice(0, 200) || null,
+    ...(refund ? { refund } : {}),
+  };
+  await db.replace('orders', order.id, updated);
+  return updated;
+};
 app.get('/api/orders', auth.requireAdmin, h(async (req, res) => {
   res.json({ success: true, data: await db.list('orders') });
 }));
@@ -381,20 +478,36 @@ app.get('/api/orders', auth.requireAdmin, h(async (req, res) => {
 app.post('/api/orders', h(async (req, res) => {
   const { userId, userName, items, couponCode, paymentMethod, paymentDetails, shippingAddress } = req.body;
   if (!items || items.length === 0) return res.status(400).json({ success: false, message: 'No items' });
-  if (paymentsDisabled) return res.status(503).json({ success: false, message: PAYMENTS_OFF_MESSAGE });
+  // Cash on Delivery needs no online payment: it works even before Razorpay is set up.
+  const cod = paymentMethod === 'COD';
+  const codAddress = cod ? cleanAddress(shippingAddress || {}) : null;
+  if (cod && !codAddress) return res.status(400).json({ success: false, message: 'Cash on Delivery needs a full delivery address with a 10-digit phone number and 6-digit pincode.' });
+  if (paymentsDisabled && !cod) return res.status(503).json({ success: false, message: PAYMENTS_OFF_MESSAGE });
   // An order can only be filed under the account that is signed in.
-  if (userId && auth.userFromToken(req) !== userId) return res.status(401).json({ success: false, message: 'Please sign in again to place this order.' });
+  // Guests check out as 'guest'; anyone else must hold that account's token.
+  if (userId && userId !== 'guest' && auth.userFromToken(req) !== userId) return res.status(401).json({ success: false, message: 'Please sign in again to place this order.' });
   const problem = await stockProblem(items);
   if (problem) return res.status(400).json({ success: false, message: problem });
-  // Razorpay orders are only recorded as Paid after the signature checks out.
-  if (paymentMethod === 'Razorpay' && !mockMode) {
+  const { subtotal, discount, shipping, total } = await priceCart(items, couponCode);
+  // With Razorpay keys set, every order must carry a verified Razorpay payment
+  // for exactly this order's total, and a payment can be used only once.
+  if (!mockMode && !cod) {
+    if (paymentMethod !== 'Razorpay') return res.status(400).json({ success: false, message: 'Please pay online to place this order.' });
     const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = paymentDetails || {};
     const expected = crypto.createHmac('sha256', process.env.RAZORPAY_KEY_SECRET)
       .update(`${razorpay_order_id}|${razorpay_payment_id}`).digest('hex');
-    if (!razorpay_signature || expected !== razorpay_signature)
+    if (!razorpay_order_id || !razorpay_payment_id || !sameSig(expected, razorpay_signature))
       return res.status(400).json({ success: false, message: 'Payment could not be verified.' });
+    const used = (await db.list('orders')).some((o) => o.paymentDetails?.paymentId === razorpay_payment_id);
+    if (used) return res.status(409).json({ success: false, message: 'This payment is already linked to an order.' });
+    let rzpOrder;
+    try { rzpOrder = await razorpay.orders.fetch(razorpay_order_id); } catch (err) {
+      console.error('Razorpay order lookup failed:', err?.error || err?.message);
+      return res.status(502).json({ success: false, message: 'We could not confirm your payment with Razorpay. Please contact us with your payment ID.' });
+    }
+    if (Number(rzpOrder.amount) !== Math.round(total * 100))
+      return res.status(400).json({ success: false, message: 'The amount paid does not match this order. Please contact us with your payment ID.' });
   }
-  const { subtotal, discount, shipping, total } = await priceCart(items, couponCode);
   // Store each line at the server's size price, not the browser's.
   const products = await db.list('products');
   const pricedItems = items.map((i) => { const p = products.find((x) => x.id === i.id); return p ? { ...i, price: priceFor(p, i.size) } : i; });
@@ -407,10 +520,11 @@ app.post('/api/orders', h(async (req, res) => {
     id: 'ORD-' + Date.now().toString().slice(-6) + Math.floor(Math.random() * 100),
     userId, userName, items: pricedItems, subtotal, discount, shipping, total, couponCode: couponCode || null,
     paymentMethod: paymentMethod || 'Card',
-    paymentDetails: paymentDetails ? { paymentId: paymentDetails.razorpay_payment_id || paymentDetails.paymentId || null, orderId: paymentDetails.razorpay_order_id || paymentDetails.orderId || null } : null,
-    shippingAddress: shippingAddress || null,
-    ...(mockMode ? { testPayment: true } : {}),
-    status: 'Paid', createdAt: new Date().toISOString()
+    paymentDetails: !cod && paymentDetails ? { paymentId: paymentDetails.razorpay_payment_id || paymentDetails.paymentId || null, orderId: paymentDetails.razorpay_order_id || paymentDetails.orderId || null } : null,
+    shippingAddress: codAddress || shippingAddress || null,
+    ...(!cod && (mockMode || testKeys) ? { testPayment: true } : {}),
+    // COD orders stay Pending until the cash is collected (Admin → Mark as Delivered & Settled).
+    status: cod ? 'Pending' : 'Paid', createdAt: new Date().toISOString()
   };
   await db.insert('orders', newOrder);
   res.status(201).json({ success: true, data: newOrder });
@@ -419,7 +533,14 @@ app.post('/api/orders', h(async (req, res) => {
 app.patch('/api/orders/:id/status', auth.requireAdmin, h(async (req, res) => {
   const order = await db.get('orders', req.params.id);
   if (!order) return res.status(404).json({ success: false });
-  order.status = req.body.status;
+  const status = req.body.status;
+  if (!ORDER_STATUSES.includes(status)) return res.status(400).json({ success: false, message: 'Unknown status.' });
+  if (order.status === 'Cancelled' && status !== 'Cancelled') return res.status(409).json({ success: false, message: 'A cancelled order cannot be reopened.' });
+  if (status === 'Cancelled') {
+    if (order.status !== 'Cancelled') await cancelOrder(order, 'admin', req.body.reason);
+    return res.json({ success: true });
+  }
+  order.status = status;
   await db.replace('orders', order.id, order);
   res.json({ success: true });
 }));
@@ -460,7 +581,8 @@ app.post('/api/create-order', h(async (req, res) => {
       receipt: receipt || `receipt_${Date.now()}`,
     };
     const order = await razorpay.orders.create(options);
-    res.json(order);
+    // The key id is public; sending it lets the browser open checkout without a build-time setting.
+    res.json({ ...order, key: process.env.RAZORPAY_KEY_ID, test: testKeys });
   } catch (error) {
     console.error('Create order error:', error);
     res.status(500).json({ error: 'Failed to create order' });
@@ -483,7 +605,7 @@ app.post('/api/verify-payment', (req, res) => {
       .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET)
       .update(body.toString())
       .digest('hex');
-    if (expectedSignature === razorpay_signature) {
+    if (sameSig(expectedSignature, razorpay_signature)) {
       res.json({ success: true, message: 'Payment verified' });
     } else {
       res.status(400).json({ success: false, message: 'Invalid signature' });
@@ -506,7 +628,7 @@ app.post('/api/payment/webhook', (req, res) => {
     if (!webhookSecret) return res.status(503).send('Webhook secret not configured');
     const signature = req.headers['x-razorpay-signature'];
     const expectedSignature = crypto.createHmac('sha256', webhookSecret).update(req.rawBody || '').digest('hex');
-    if (expectedSignature === signature) {
+    if (sameSig(expectedSignature, signature)) {
       const event = req.body;
       if (event.event === 'payment.captured') {
         console.log(`Payment captured for order: ${event.payload.payment.entity.order_id}`);
@@ -557,7 +679,7 @@ app.post('/api/cart/quote', h(async (req, res) => {
 app.get('/api/health', (req, res) => {
   res.json({
     success: true, message: 'Caballero API running ✓', timestamp: new Date().toISOString(),
-    storage: db.kind, payments: paymentsDisabled ? 'off' : mockMode ? 'mock' : 'razorpay',
+    storage: db.kind, payments: paymentsDisabled ? 'off' : mockMode ? 'mock' : testKeys ? 'razorpay-test' : 'razorpay',
     adminLogin: !!auth.adminAccount() && !!auth.secret(), uploads: process.env.BLOB_READ_WRITE_TOKEN ? 'vercel-blob' : process.env.VERCEL ? 'off' : 'disk',
   });
 });
