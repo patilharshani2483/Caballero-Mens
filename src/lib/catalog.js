@@ -136,10 +136,17 @@ export const searchProducts = (list, q) => {
   return list.filter((p) => `${p.name} ${p.category} ${categoryLabel(p.category)} ${p.description || ''} ${p.badge || ''}`.toLowerCase().includes(term));
 };
 
+// A product sold in several colourways appears once in a list (its first colour in
+// the current order); the other colours are picked on the product page.
+export const onePerFamily = (list) => {
+  const seen = new Set();
+  return list.filter((p) => { if (!p.colorFamily) return true; if (seen.has(p.colorFamily)) return false; seen.add(p.colorFamily); return true; });
+};
+
 // Products shown as "new" / "bestsellers" on the homepage.
-export const newArrivals = (list) => sortProducts(list.filter((p) => p.inStock !== false), 'newest').slice(0, 8);
+export const newArrivals = (list) => onePerFamily(sortProducts(list.filter((p) => p.inStock !== false), 'newest')).slice(0, 8);
 export const bestsellers = (list) => {
   const tagged = list.filter((p) => /best/i.test(p.badge || ''));
   const rest = sortProducts(list.filter((p) => !tagged.includes(p)), 'rating');
-  return [...tagged, ...rest].slice(0, 6);
+  return onePerFamily([...tagged, ...rest]).slice(0, 6);
 };
