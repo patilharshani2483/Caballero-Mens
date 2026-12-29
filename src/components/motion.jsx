@@ -13,7 +13,7 @@ import {
   useVelocity,
   wrap,
 } from 'framer-motion';
-import { EASE, HatMark } from './ui';
+import { EASE, HatMark, LogoWord } from './ui';
 
 // True on devices with a real mouse (no hover effects on touch).
 export const useFinePointer = () => {
@@ -52,12 +52,12 @@ export const Magnetic = ({ children, strength = 0.35, className = '' }) => {
 export const SplitWord = ({ text, delay = 0, stagger = 0.045, className = '', letterClassName = '' }) => {
   const reduce = useReducedMotion();
   return (
-    <span className={`inline-flex overflow-hidden pb-[0.06em] ${className}`} aria-hidden="true">
+    <span className={`-mb-[0.16em] inline-flex overflow-hidden pb-[0.22em] ${className}`} aria-hidden="true">
       {text.split('').map((ch, i) => (
         <motion.span
           key={i}
           className={`inline-block ${letterClassName}`}
-          initial={reduce ? false : { y: '115%', rotate: 8 }}
+          initial={reduce ? false : { y: '140%', rotate: 8 }}
           animate={{ y: '0%', rotate: 0 }}
           transition={{ duration: 1.1, ease: EASE, delay: delay + i * stagger }}
         >
@@ -137,8 +137,8 @@ export const IntroCurtain = ({ show }) => {
         animate={{ opacity: [0, 1, 1, 0], y: [20, 0, 0, -30] }}
         transition={{ duration: 1.5, times: [0, 0.3, 0.7, 1], ease: EASE }}
       >
-        <HatMark className="h-7 w-auto text-champagne" />
-        <span className="font-display text-2xl tracking-[0.42em]">CABALLERO</span>
+        <HatMark className="h-9 text-champagne" />
+        <LogoWord className="h-16 sm:h-20" />
         <motion.span className="h-px w-40 origin-left bg-champagne" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.9, ease: EASE }} />
       </motion.div>
     </motion.div>

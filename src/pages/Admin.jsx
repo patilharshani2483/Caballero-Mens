@@ -258,7 +258,7 @@ const Admin = () => {
 
           <div className="flex items-center gap-4">
             <a href="/" target="_blank" rel="noreferrer" className="link-line hidden text-walnut hover:text-espresso lg:inline-flex">View store</a>
-            <button onClick={handleLogout} className="btn-outline !min-h-[2.5rem] !px-5">
+            <button onClick={handleLogout} aria-label="Logout" className="btn-outline !min-h-[2.5rem] !px-5">
               <LogOut size={14} /> <span className="hidden sm:inline">Logout</span>
             </button>
           </div>

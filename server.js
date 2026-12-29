@@ -11,6 +11,7 @@ const crypto = require('crypto');
 const db = require('./server/db');
 const auth = require('./server/auth');
 const { saveUpload, UPLOAD_DIR } = require('./server/uploads');
+const { emailError, passwordError, newPasswordError } = require('./server/validate');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -129,20 +130,23 @@ const findByEmail = async (email) => (await db.list('users')).find(u => String(u
 
 // ──────────────────────────────── AUTH ROUTES ────────────────────────────────
 app.post('/api/auth/signup', h(async (req, res) => {
-  const { name, email, password, phone } = req.body;
-  if (!name || !email || !password) {
-    return res.status(400).json({ success: false, message: 'All fields are required.' });
-  }
+  const { name, email, password, phone } = req.body || {};
+  const problem = (!String(name || '').trim() && 'Please enter your name.') || (String(name).trim().length > 60 && 'Name is too long.')
+    || emailError(email) || newPasswordError(password)
+    || (phone && !/^\d{10}$/.test(String(phone).trim()) && 'Enter a valid 10-digit mobile number.');
+  if (problem) return res.status(400).json({ success: false, message: problem });
   if (await findByEmail(email)) {
     return res.status(400).json({ success: false, message: 'Email already exists.' });
   }
-  const newUser = { id: `user-${Date.now()}`, name, email: String(email).trim(), password: auth.hashPassword(password), phone: phone || '', role: 'user', createdAt: new Date().toISOString() };
+  const newUser = { id: `user-${Date.now()}`, name: String(name).trim(), email: String(email).trim(), password: auth.hashPassword(password), phone: phone || '', role: 'user', createdAt: new Date().toISOString() };
   await db.insert('users', newUser);
   res.status(201).json(userSession(newUser));
 }));
 
 app.post('/api/auth/login', h(async (req, res) => {
-  const { email, password } = req.body;
+  const { email, password } = req.body || {};
+  const problem = emailError(email) || passwordError(password);
+  if (problem) return res.status(400).json({ success: false, message: problem });
   const user = await findByEmail(email);
   if (!user || !auth.checkPassword(password, user.password)) {
     return res.status(401).json({ success: false, message: 'Invalid email or password.' });
@@ -153,15 +157,17 @@ app.post('/api/auth/login', h(async (req, res) => {
   res.json(userSession(user));
 }));
 
-// Admin sign-in is checked here, against ADMIN_USERNAME / ADMIN_PASSWORD.
+// Admin sign-in is checked here, against ADMIN_EMAIL / ADMIN_PASSWORD.
 app.post('/api/admin/login', (req, res) => {
   const account = auth.adminAccount();
   if (!account || !auth.secret()) {
-    return res.status(503).json({ success: false, message: 'The admin login is not set up on this server yet (ADMIN_USERNAME, ADMIN_PASSWORD and AUTH_SECRET).' });
+    return res.status(503).json({ success: false, message: 'The admin login is not set up on this server yet (ADMIN_EMAIL, ADMIN_PASSWORD and AUTH_SECRET).' });
   }
-  const { username, password } = req.body || {};
-  const ok = auth.safeEqual(username || '', account.username) & auth.safeEqual(password || '', account.password);
-  if (!ok) return res.status(401).json({ success: false, message: 'Invalid Admin Credentials.' });
+  const { email, password } = req.body || {};
+  const problem = emailError(email) || passwordError(password);
+  if (problem) return res.status(400).json({ success: false, message: problem });
+  const ok = auth.safeEqual(String(email).trim().toLowerCase(), account.email) & auth.safeEqual(password, account.password);
+  if (!ok) return res.status(401).json({ success: false, message: 'Invalid email or password.' });
   res.json({ success: true, token: auth.issueToken({ sub: 'admin', role: 'admin' }, 7) });
 });
 

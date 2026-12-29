@@ -113,15 +113,15 @@ export const StoreProvider = ({ children }) => {
   useEffect(() => { localStorage.setItem('caballero_wishlist', JSON.stringify(wishlist)); }, [wishlist]);
 
   // ─── ADMIN AUTH (checked by the server) ──────────────────────────────────
-  const adminLogin = async (username, password) => {
+  const adminLogin = async (email, password) => {
     try {
-      const data = await apiFetch('/admin/login', { method: 'POST', body: { username, password } });
+      const data = await apiFetch('/admin/login', { method: 'POST', body: { email: String(email).trim(), password } });
       if (data.success && data.token) {
         localStorage.setItem(TOKEN_KEYS.admin, data.token);
         setIsAdminLoggedIn(true);
         return { success: true };
       }
-      return { success: false, message: data.message || 'Invalid Admin Credentials.' };
+      return { success: false, status: data.status, message: data.message || 'Invalid email or password.' };
     } catch {
       return { success: false, message: 'We could not reach the server. Please try again.' };
     }

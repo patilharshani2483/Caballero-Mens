@@ -4,6 +4,7 @@ import { useStore } from '../context/StoreContext';
 import { motion } from 'framer-motion';
 import AuthLayout, { AuthField, FormError, PasswordField } from '../components/AuthLayout';
 import { Spinner, useSeo } from '../components/ui';
+import { emailError, newPasswordError } from '../lib/validate';
 import { EDITORIAL } from '../lib/images';
 
 const Signup = () => {
@@ -19,9 +20,10 @@ const Signup = () => {
   const validate = () => {
     const e = {};
     if (!form.name.trim()) e.name = 'Please enter your name.';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = 'Enter a valid email address.';
+    else if (form.name.trim().length > 60) e.name = 'Name is too long.';
+    if (emailError(form.email)) e.email = emailError(form.email);
     if (form.phone && !/^\d{10}$/.test(form.phone)) e.phone = 'Enter a valid 10-digit mobile number.';
-    if (form.password.length < 6) e.password = 'Use at least 6 characters.';
+    if (newPasswordError(form.password)) e.password = newPasswordError(form.password);
     setErrors(e);
     return !Object.keys(e).length;
   };
@@ -41,17 +43,17 @@ const Signup = () => {
 
   // 0–3: length, mixed letters and numbers, a symbol or 10+ characters.
   const pw = form.password;
-  const strength = !pw ? 0 : Math.max(1, (pw.length >= 6) + (/[a-z]/i.test(pw) && /\d/.test(pw)) + (/[^a-z\d]/i.test(pw) || pw.length >= 10));
+  const strength = !pw ? 0 : Math.max(1, (pw.length >= 8) + (/[a-z]/i.test(pw) && /\d/.test(pw)) + (/[^a-z\d]/i.test(pw) || pw.length >= 10));
   const strengthLabel = ['', 'Weak', 'Good', 'Strong'][strength];
 
   return (
     <AuthLayout title="Join Caballero" subtitle="Save your addresses, follow every order and check out in seconds." image={EDITORIAL.evening} focus="50% 8%" quote="Style is a way to say who you are without having to speak.">
       <form onSubmit={submit} className="space-y-4" noValidate>
-        <AuthField label="Full name" autoComplete="name" value={form.name} onChange={set('name')} error={errors.name} />
-        <AuthField label="Email" type="email" autoComplete="email" value={form.email} onChange={set('email')} error={errors.email} />
+        <AuthField label="Full name" autoComplete="name" maxLength={60} value={form.name} onChange={set('name')} error={errors.name} />
+        <AuthField label="Email" type="email" inputMode="email" autoComplete="email" maxLength={254} value={form.email} onChange={set('email')} error={errors.email} />
         <AuthField label="Mobile number (optional)" type="tel" inputMode="numeric" autoComplete="tel-national" value={form.phone} onChange={set('phone')} error={errors.phone} />
         <div>
-          <PasswordField label="Password" autoComplete="new-password" value={form.password} onChange={set('password')} error={errors.password} />
+          <PasswordField label="Password" autoComplete="new-password" maxLength={64} value={form.password} onChange={set('password')} error={errors.password} />
           <div className="mt-2 flex items-center gap-3" aria-live="polite">
             <div className="grid flex-1 grid-cols-3 gap-1.5">
               {[1, 2, 3].map((i) => (
@@ -65,7 +67,7 @@ const Signup = () => {
                 </span>
               ))}
             </div>
-            <span className="whitespace-nowrap text-right text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-walnut">{strengthLabel || 'Min. 6 characters'}</span>
+            <span className="whitespace-nowrap text-right text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-walnut">{strengthLabel || 'Min. 8 · letters + a number'}</span>
           </div>
         </div>
         <FormError>{error}</FormError>

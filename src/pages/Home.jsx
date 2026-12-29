@@ -145,7 +145,7 @@ const Hero = ({ d }) => {
           >
             <svg viewBox="0 0 100 100" className={`absolute inset-0 h-full w-full text-espresso ${reduce ? '' : 'animate-[spin_18s_linear_infinite]'}`}>
               <defs><path id="seal" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" /></defs>
-              <text fontSize="9.5" letterSpacing="3.2" fill="currentColor" fontFamily="Jost, sans-serif" fontWeight="600">
+              <text fontSize="9.5" letterSpacing="3.2" fill="currentColor" fontFamily="Inter, sans-serif" fontWeight="600">
                 <textPath href="#seal">NEW SEASON · SS26 · NEW SEASON · SS26 ·</textPath>
               </text>
             </svg>
@@ -180,7 +180,7 @@ const Hero = ({ d }) => {
       </motion.div>
 
       {/* ORDINARY — overlaps only the lower part of the photo */}
-      <div className="pointer-events-none relative z-10 mt-3 overflow-hidden text-center sm:mt-4 lg:absolute lg:inset-x-0 lg:bottom-[2svh] lg:mt-0">
+      <div className="pointer-events-none relative z-10 mt-3 overflow-x-clip text-center sm:mt-4 lg:absolute lg:inset-x-0 lg:bottom-[2svh] lg:mt-0">
         <motion.p style={{ x: bottomX }} className="font-display font-medium italic leading-[0.9] text-mocha" aria-hidden="true">
           <span style={{ fontSize: 'min(12vw, 19svh)', letterSpacing: '-0.035em' }} className="inline-block max-lg:!text-[16vw]">
             <SplitWord text="Ordinary." delay={d + 0.6} stagger={0.05} />

@@ -2,8 +2,8 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Cormorant has a light colour at its default weight: give display type a
-   firmer base so headings read clearly on ivory. */
+/* Brand type: Playfair Display for headings, Inter for text (same as the
+   original Caballero site). */
 .font-display, .font-serif { font-weight: 500; }
 
 @layer base {
@@ -14,7 +14,6 @@
 
   body {
     @apply bg-ivory font-sans text-espresso antialiased;
-    font-feature-settings: 'ss01', 'cv11';
     overflow-x: hidden;
     text-rendering: optimizeLegibility;
   }
@@ -54,19 +53,19 @@
 
   .display-xl {
     @apply font-display leading-[0.92];
-    font-size: clamp(2.9rem, 8.4vw, 8.75rem);
+    font-size: clamp(2.5rem, 7.4vw, 7.5rem);
     letter-spacing: -0.025em;
   }
 
   .display-lg {
     @apply font-display leading-[0.98];
-    font-size: clamp(2.1rem, 5.4vw, 5.25rem);
+    font-size: clamp(1.85rem, 4.7vw, 4.5rem);
     letter-spacing: -0.02em;
   }
 
   .display-md {
     @apply font-display leading-[1.05];
-    font-size: clamp(1.65rem, 3.4vw, 3.25rem);
+    font-size: clamp(1.5rem, 3vw, 2.85rem);
     letter-spacing: -0.015em;
   }
 

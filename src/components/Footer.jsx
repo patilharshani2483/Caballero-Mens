@@ -5,7 +5,7 @@ import { ArrowRight, ArrowUp, ArrowUpRight, Instagram, Facebook, Mail, Phone, Ma
 import { apiFetch } from '../lib/api';
 import { COLLECTIONS } from '../lib/catalog';
 import { EDITORIAL, unsplash } from '../lib/images';
-import { EASE, Logo, Reveal, Spinner } from './ui';
+import { EASE, Logo, LogoWord, Reveal, Spinner } from './ui';
 
 // ─── Newsletter card ───────────────────────────────────────────────────────
 const Newsletter = () => {
@@ -156,17 +156,16 @@ const Footer = () => {
       </div>
 
       {/* Wordmark */}
-      <div className="frame overflow-hidden pb-2 pt-4 sm:pb-0" aria-hidden="true">
-        <motion.p
-          className="select-none whitespace-nowrap bg-gradient-to-b from-champagne/55 to-champagne/[0.12] bg-clip-text text-center font-display leading-[0.95] sm:leading-[0.8] text-transparent"
-          style={{ fontSize: 'min(19vw, 13.5rem)', letterSpacing: '-0.02em' }}
+      <div className="frame overflow-hidden pb-6 pt-6 sm:pb-8" aria-hidden="true">
+        <motion.div
           initial={reduce ? false : { y: '60%', opacity: 0 }}
           whileInView={{ y: '0%', opacity: 1 }}
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 1.3, ease: EASE }}
         >
-          Caballero
-        </motion.p>
+          {/* The real Caballero wordmark, filled with a soft champagne fade. */}
+          <LogoWord className="mx-auto w-[min(86%,44rem)] bg-gradient-to-b from-champagne/40 to-champagne/[0.08]" />
+        </motion.div>
       </div>
 
       {/* Bottom bar */}

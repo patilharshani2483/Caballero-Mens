@@ -51,9 +51,12 @@ const needsRehash = (stored) => !String(stored || '').startsWith('scrypt$');
 
 // ── Admin account: from the environment, never from the browser bundle ─────
 const adminAccount = () => {
-  if (process.env.ADMIN_USERNAME && process.env.ADMIN_PASSWORD) return { username: process.env.ADMIN_USERNAME, password: process.env.ADMIN_PASSWORD };
+  // The owner signs in with an email: ADMIN_EMAIL (or an ADMIN_USERNAME that is already an email).
+  const email = process.env.ADMIN_EMAIL || (String(process.env.ADMIN_USERNAME || '').includes('@') ? process.env.ADMIN_USERNAME : '');
+  // Without ADMIN_EMAIL the shop's own address is the admin email; the secret stays ADMIN_PASSWORD.
+  if (process.env.ADMIN_PASSWORD) return { email: (email || 'admin@caballerocasual.com').trim().toLowerCase(), password: process.env.ADMIN_PASSWORD };
   if (IS_HOSTED) return null; // a hosted site must choose its own admin login
-  return { username: 'caballero_admin', password: 'Caballero@2025' }; // local default, as before
+  return { email: 'admin@caballerocasual.com', password: 'Caballero@2025' }; // local default
 };
 
 const bearer = (req, header) => {

@@ -22,22 +22,35 @@ export const useSeo = (title, description) => {
 };
 
 // ─── BRAND ─────────────────────────────────────────────────────────────────
-// Wordmark built from the original Caballero hat mark.
-export const HatMark = ({ className = 'h-5 w-auto' }) => (
-  <svg viewBox="0 0 64 40" className={className} aria-hidden="true" fill="currentColor">
-    <rect x="18" y="0" width="28" height="11" />
-    <rect x="0" y="11" width="64" height="4" />
-    <path d="M12 15h2.6v19.4H50V40H12z" />
-  </svg>
+// The real Caballero Casual logo (hat mark + wordmark, cut from /logo.jpeg).
+// Drawn as CSS masks so it takes the text colour: dark on ivory, light on dark.
+const maskStyle = (url) => ({
+  WebkitMaskImage: `url(${url})`, maskImage: `url(${url})`,
+  WebkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat',
+  WebkitMaskSize: 'contain', maskSize: 'contain',
+  WebkitMaskPosition: 'center', maskPosition: 'center',
+});
+
+// The real hat mark and wordmark on their own (size them with h-* classes).
+export const HatMark = ({ className = 'h-5' }) => (
+  <span aria-hidden="true" className={`block aspect-[307/168] bg-current ${className}`} style={maskStyle('/brand/logo-hat.png')} />
+);
+export const LogoWord = ({ className = 'h-9' }) => (
+  <span aria-hidden="true" className={`block aspect-[571/206] bg-current ${className}`} style={maskStyle('/brand/logo-word.png')} />
 );
 
 export const Logo = ({ light = false, compact = false }) => (
-  <span className={`flex items-center gap-2 sm:gap-3 ${light ? 'text-ivory' : 'text-espresso'}`}>
-    <HatMark className={compact ? 'h-4 w-auto' : 'hidden h-3.5 w-auto min-[350px]:block sm:h-[1.15rem]'} />
-    <span className="flex flex-col leading-none">
-      <span className={`font-display ${compact ? 'text-[1.05rem] tracking-[0.28em]' : 'text-[0.92rem] tracking-[0.18em] min-[350px]:text-[0.98rem] min-[350px]:tracking-[0.2em] min-[400px]:text-[1.2rem] min-[400px]:tracking-[0.28em] sm:text-[1.35rem]'} font-medium`}>CABALLERO</span>
-      <span className={`mt-1 font-sans text-[0.5rem] font-semibold tracking-[0.62em] ${light ? 'text-champagne' : 'text-walnut'}`}>CASUAL</span>
-    </span>
+  <span role="img" aria-label="Caballero Casual" className={`flex items-center gap-2.5 sm:gap-3 ${light ? 'text-ivory' : 'text-espresso'}`}>
+    <span
+      aria-hidden="true"
+      className={`block aspect-[307/168] bg-current ${compact ? 'h-5' : 'hidden h-[1.15rem] min-[350px]:block sm:h-6'}`}
+      style={maskStyle('/brand/logo-hat.png')}
+    />
+    <span
+      aria-hidden="true"
+      className={`block aspect-[571/206] bg-current ${compact ? 'h-8' : 'h-9 sm:h-11'}`}
+      style={maskStyle('/brand/logo-word.png')}
+    />
   </span>
 );
 
@@ -96,7 +109,7 @@ export const MaskText = ({ lines, className = '', lineClassName = '', delay = 0,
   const reduce = useReducedMotion();
   const Tag = motion[as] || motion.h2;
   const variants = {
-    hidden: reduce ? { y: 0, opacity: 1 } : { y: '110%', opacity: 1 },
+    hidden: reduce ? { y: 0, opacity: 1 } : { y: '125%', opacity: 1 },
     show: (i) => ({ y: 0, opacity: 1, transition: { duration: 1.1, ease: EASE, delay: delay + i * 0.09 } }),
   };
   // The trigger lives on the (unclipped) heading itself; lines inherit it.
@@ -104,7 +117,7 @@ export const MaskText = ({ lines, className = '', lineClassName = '', delay = 0,
   return (
     <Tag className={className} initial="hidden" {...trigger}>
       {lines.map((line, i) => (
-        <span key={i} className="block overflow-hidden pb-[0.08em]">
+        <span key={i} className="-mb-[0.12em] block overflow-hidden pb-[0.2em]">
           <motion.span className={`block ${lineClassName}`} custom={i} variants={variants}>
             {line}
           </motion.span>
@@ -226,7 +239,8 @@ export const Drawer = ({ open, onClose, side = 'right', label, children, widthCl
   );
 };
 
-export const Modal = ({ open, onClose, label, children, className = 'max-w-4xl' }) => {
+export const Modal = ({ open, onClose, label, children, className = 'max-w-4xl' }) => 
+  {
   useLockScroll(open);
   useEscape(open, onClose);
   return (
