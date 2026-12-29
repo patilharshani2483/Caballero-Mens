@@ -5,7 +5,7 @@ import { Search, SlidersHorizontal, X, ChevronDown } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import ProductCard from '../components/ProductCard';
 import { Drawer, EASE, MaskText, useSeo } from '../components/ui';
-import { COLLECTIONS, OCCASIONS, SORTS, categoryLabel, onePerFamily, productId, searchProducts, sortProducts } from '../lib/catalog';
+import { COLLECTIONS, OCCASIONS, SORTS, categoryLabel, productId, searchProducts, sortProducts } from '../lib/catalog';
 import { unsplash } from '../lib/images';
 
 const PRICE_BANDS = [
@@ -96,7 +96,7 @@ const Shop = () => {
     list = list.filter(band.test);
     if (inStock) list = list.filter((p) => p.inStock !== false);
     list = searchProducts(list, q);
-    return onePerFamily(sortProducts(list, sort));
+    return sortProducts(list, sort);
   }, [products, category, collection, occasion, band, inStock, q, sort]);
 
   const title = collection?.title || (occasion && `${occasion.title} Edit`) || (category && categoryLabel(category)) || (q && `“${q}”`) || (sort === 'newest' ? 'New Arrivals' : 'The Collection');
