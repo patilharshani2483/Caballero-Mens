@@ -64,8 +64,8 @@ const AuthLayout = ({ title, subtitle, children, image = EDITORIAL.office, focus
   const reduce = useReducedMotion();
   return (
     <main className="min-h-[100svh] bg-ivory lg:grid lg:grid-cols-12">
-      {/* Photo: a short band on phones, a framed panel beside the form on desktop. */}
-      <div className="relative h-[28svh] min-h-[150px] max-h-[300px] overflow-hidden sm:h-[36svh] sm:max-h-[420px] bg-espresso lg:sticky lg:max-h-none lg:top-0 lg:col-span-5 lg:h-[100svh] xl:col-span-6">
+      {/* Photo: a panel beside the form on desktop only. */}
+      <div className="relative hidden overflow-hidden bg-espresso lg:sticky lg:block lg:top-0 lg:col-span-5 lg:h-[100svh] xl:col-span-6">
         <motion.div
           className="absolute inset-0"
           initial={reduce ? false : { clipPath: 'inset(0 0 100% 0)' }}
@@ -97,8 +97,10 @@ const AuthLayout = ({ title, subtitle, children, image = EDITORIAL.office, focus
         </motion.figure>
       </div>
 
-      <div className="relative z-10 -mt-6 flex flex-col rounded-t-[1.5rem] bg-ivory px-5 pb-8 pt-6 shadow-[0_-18px_40px_-20px_rgba(20,18,16,0.45)] min-[400px]:px-7 sm:-mt-10 sm:rounded-t-[2.25rem] sm:px-12 sm:pt-10 lg:col-span-7 lg:mt-0 lg:rounded-none lg:shadow-none lg:min-h-[100svh] lg:justify-center lg:px-16 lg:py-12 xl:col-span-6 xl:px-24">
+      <div className="relative flex min-h-[100svh] flex-col justify-center bg-ivory px-5 py-10 min-[400px]:px-7 sm:px-12 lg:col-span-7 lg:px-16 lg:py-12 xl:col-span-6 xl:px-24">
         <div className="mx-auto w-full max-w-[27rem]">
+          {/* Phones and tablets: no photo, just the logo above the centred form. */}
+          <Link to="/" aria-label="Caballero Casual home" className="mb-8 flex justify-center sm:mb-10 lg:hidden"><Logo /></Link>
           {/* Sliding switch between the two pages. */}
           <nav aria-label="Account" className="relative grid grid-cols-2 border border-line p-1">
             {TABS.map((t) => {
@@ -125,9 +127,9 @@ const AuthLayout = ({ title, subtitle, children, image = EDITORIAL.office, focus
             })}
           </nav>
 
-          <MaskText as="h1" lines={[title]} className="mt-5 font-display text-[1.9rem] leading-[1.05] text-espresso sm:mt-8 sm:text-[2.7rem]" animateOnMount />
+          <MaskText as="h1" lines={[title]} className="mt-7 text-center font-display text-[2.1rem] leading-[1.05] text-espresso sm:mt-8 sm:text-[2.7rem] lg:text-left" animateOnMount />
           {subtitle && (
-            <motion.p initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: 0.25 }} className="mt-2 text-sm leading-relaxed text-walnut [@media(max-height:720px)_and_(max-width:639px)]:hidden">
+            <motion.p initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: 0.25 }} className="mt-2 text-center text-sm leading-relaxed text-walnut lg:text-left">
               {subtitle}
             </motion.p>
           )}
