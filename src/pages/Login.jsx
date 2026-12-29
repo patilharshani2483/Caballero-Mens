@@ -6,7 +6,7 @@ import { Spinner, useSeo } from '../components/ui';
 import { emailError, passwordError } from '../lib/validate';
 
 const Login = () => {
-  const { login, adminLogin } = useStore();
+  const { login } = useStore();
   const navigate = useNavigate();
   const location = useLocation();
   const [form, setForm] = useState({ email: '', password: '' });
@@ -30,16 +30,10 @@ const Login = () => {
     setBusy(true);
     setError('');
     const email = form.email.trim();
-    const res = await login(email, form.password);
-    if (res.success) {
-      setBusy(false);
-      navigate(location.state?.from === '/checkout' ? '/checkout' : '/', { replace: true }); // home, unless mid-checkout
-      return;
-    }
-    // Not a customer account: it may be the store owner's email.
-    const admin = await adminLogin(email, form.password);
+    const res = await login(email, form.password); // customers and the store owner
     setBusy(false);
-    if (admin.success) navigate('/admin-portal', { replace: true });
+    if (res.admin) navigate('/admin-portal', { replace: true });
+    else if (res.success) navigate(location.state?.from === '/checkout' ? '/checkout' : '/', { replace: true }); // home, unless mid-checkout
     else setError(res.message || 'Invalid email or password.');
   };
 

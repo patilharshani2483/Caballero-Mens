@@ -149,6 +149,11 @@ export const StoreProvider = ({ children }) => {
   const login = async (email, password) => {
     try {
       const data = await apiFetch('/auth/login', { method: 'POST', body: { email, password } });
+      if (data.success && data.role === 'admin' && data.token) {
+        localStorage.setItem(TOKEN_KEYS.admin, data.token);
+        setIsAdminLoggedIn(true);
+        return { success: true, admin: true };
+      }
       if (data.success) { persistUser(data.user, data.token); return { success: true }; }
       return { success: false, message: data.message || 'Invalid email or password.' };
     } catch {

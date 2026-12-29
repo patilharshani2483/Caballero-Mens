@@ -149,6 +149,8 @@ app.post('/api/auth/login', h(async (req, res) => {
   if (problem) return res.status(400).json({ success: false, message: problem });
   const user = await findByEmail(email);
   if (!user || !auth.checkPassword(password, user.password)) {
+    // The store owner can sign in from the same page: one request, no failed call first.
+    if (!user && isAdminLogin(email, password)) return res.json({ success: true, role: 'admin', token: adminToken() });
     return res.status(401).json({ success: false, message: 'Invalid email or password.' });
   }
   if (auth.needsRehash(user.password)) user.password = auth.hashPassword(password); // upgrade old plain-text passwords
@@ -156,6 +158,14 @@ app.post('/api/auth/login', h(async (req, res) => {
   await db.replace('users', user.id, user);
   res.json(userSession(user));
 }));
+
+// Admin sign-in is checked against ADMIN_EMAIL / ADMIN_PASSWORD (constant-time compare).
+const isAdminLogin = (email, password) => {
+  const account = auth.adminAccount();
+  if (!account || !auth.secret()) return false;
+  return Boolean(auth.safeEqual(String(email).trim().toLowerCase(), account.email) & auth.safeEqual(String(password), account.password));
+};
+const adminToken = () => auth.issueToken({ sub: 'admin', role: 'admin' }, 7);
 
 // Admin sign-in is checked here, against ADMIN_EMAIL / ADMIN_PASSWORD.
 app.post('/api/admin/login', (req, res) => {
@@ -166,9 +176,8 @@ app.post('/api/admin/login', (req, res) => {
   const { email, password } = req.body || {};
   const problem = emailError(email) || passwordError(password);
   if (problem) return res.status(400).json({ success: false, message: problem });
-  const ok = auth.safeEqual(String(email).trim().toLowerCase(), account.email) & auth.safeEqual(password, account.password);
-  if (!ok) return res.status(401).json({ success: false, message: 'Invalid email or password.' });
-  res.json({ success: true, token: auth.issueToken({ sub: 'admin', role: 'admin' }, 7) });
+  if (!isAdminLogin(email, password)) return res.status(401).json({ success: false, message: 'Invalid email or password.' });
+  res.json({ success: true, token: adminToken() });
 });
 
 app.get('/api/admin/users', auth.requireAdmin, h(async (req, res) => {
