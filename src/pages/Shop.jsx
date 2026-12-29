@@ -133,7 +133,7 @@ const Shop = () => {
       </header>
 
       {/* Toolbar */}
-      <div className="sticky top-0 z-30 border-y border-line bg-ivory/95 backdrop-blur-[2px]">
+      <div className="sticky top-0 z-30 border-y border-line bg-ivory shadow-[0_6px_16px_-12px_rgba(20,18,16,0.25)]">
         <div className="frame flex h-16 items-center gap-3 sm:gap-6">
           <button type="button" onClick={() => setFiltersOpen(true)} className="flex h-11 items-center gap-2 text-[0.68rem] font-semibold uppercase tracking-[0.2em] lg:hidden">
             <SlidersHorizontal size={15} strokeWidth={1.5} /> Filter
