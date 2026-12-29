@@ -65,7 +65,7 @@ const AuthLayout = ({ title, subtitle, children, image = EDITORIAL.office, focus
   return (
     <main className="min-h-[100svh] bg-ivory lg:grid lg:grid-cols-12">
       {/* Photo: a short band on phones, a framed panel beside the form on desktop. */}
-      <div className="relative h-[30svh] min-h-[190px] overflow-hidden bg-espresso lg:sticky lg:top-0 lg:col-span-5 lg:h-[100svh] xl:col-span-6">
+      <div className="relative h-[42svh] min-h-[250px] max-h-[460px] overflow-hidden bg-espresso lg:sticky lg:max-h-none lg:top-0 lg:col-span-5 lg:h-[100svh] xl:col-span-6">
         <motion.div
           className="absolute inset-0"
           initial={reduce ? false : { clipPath: 'inset(0 0 100% 0)' }}
@@ -97,7 +97,7 @@ const AuthLayout = ({ title, subtitle, children, image = EDITORIAL.office, focus
         </motion.figure>
       </div>
 
-      <div className="relative -mt-5 flex flex-col bg-ivory px-5 pb-12 pt-7 min-[400px]:px-7 sm:px-12 lg:col-span-7 lg:mt-0 lg:min-h-[100svh] lg:justify-center lg:px-16 lg:py-12 xl:col-span-6 xl:px-24">
+      <div className="relative z-10 -mt-8 flex flex-col rounded-t-[1.75rem] bg-ivory px-5 pb-12 pt-8 shadow-[0_-18px_40px_-20px_rgba(20,18,16,0.45)] min-[400px]:px-7 sm:-mt-10 sm:rounded-t-[2.25rem] sm:px-12 sm:pt-10 lg:col-span-7 lg:mt-0 lg:rounded-none lg:shadow-none lg:min-h-[100svh] lg:justify-center lg:px-16 lg:py-12 xl:col-span-6 xl:px-24">
         <div className="mx-auto w-full max-w-[27rem]">
           {/* Sliding switch between the two pages. */}
           <nav aria-label="Account" className="relative grid grid-cols-2 border border-line p-1">
@@ -110,7 +110,7 @@ const AuthLayout = ({ title, subtitle, children, image = EDITORIAL.office, focus
                   state={state}
                   replace
                   aria-current={active ? 'page' : undefined}
-                  className={`relative z-10 py-2.5 text-center text-[0.65rem] font-semibold uppercase tracking-[0.22em] transition-colors duration-500 ${active ? 'text-ivory' : 'text-walnut hover:text-espresso'}`}
+                  className={`relative z-10 py-2.5 text-center text-[0.6rem] font-semibold uppercase tracking-[0.14em] transition-colors min-[360px]:text-[0.65rem] min-[360px]:tracking-[0.22em] duration-500 ${active ? 'text-ivory' : 'text-walnut hover:text-espresso'}`}
                 >
                   {active && (
                     <motion.span
