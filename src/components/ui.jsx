@@ -33,10 +33,10 @@ const maskStyle = (url) => ({
 
 // The real hat mark and wordmark on their own (size them with h-* classes).
 export const HatMark = ({ className = 'h-5' }) => (
-  <span aria-hidden="true" className={`block aspect-[307/168] bg-current ${className}`} style={maskStyle('/brand/logo-hat.png')} />
+  <span aria-hidden="true" className={`block aspect-[307/168] bg-current ${className}`} style={maskStyle('/brand/logo-hat@4x.png')} />
 );
 export const LogoWord = ({ className = 'h-9' }) => (
-  <span aria-hidden="true" className={`block aspect-[571/206] bg-current ${className}`} style={maskStyle('/brand/logo-word.png')} />
+  <span aria-hidden="true" className={`block aspect-[571/206] bg-current ${className}`} style={maskStyle('/brand/logo-word@4x.png')} />
 );
 
 export const Logo = ({ light = false, compact = false }) => (
@@ -44,12 +44,12 @@ export const Logo = ({ light = false, compact = false }) => (
     <span
       aria-hidden="true"
       className={`block aspect-[307/168] bg-current ${compact ? 'h-5' : 'hidden h-[1.15rem] min-[350px]:block sm:h-6'}`}
-      style={maskStyle('/brand/logo-hat.png')}
+      style={maskStyle('/brand/logo-hat@4x.png')}
     />
     <span
       aria-hidden="true"
       className={`block aspect-[571/206] bg-current ${compact ? 'h-8' : 'h-9 sm:h-11'}`}
-      style={maskStyle('/brand/logo-word.png')}
+      style={maskStyle('/brand/logo-word@4x.png')}
     />
   </span>
 );
