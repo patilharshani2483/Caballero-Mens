@@ -186,7 +186,11 @@ const ProductView = ({ product }) => {
   useEffect(() => {
     const onScroll = () => {
       const el = buyRef.current;
-      if (el) setShowBar(el.getBoundingClientRect().bottom < 0);
+      // Show once the main buy button has scrolled away; step aside when the footer
+      // comes into view so "Back to top" and the footer links stay reachable.
+      const footers = document.querySelectorAll('footer'); const footer = footers[footers.length - 1];
+      const footerInView = footer && footer.getBoundingClientRect().top < window.innerHeight - 40;
+      if (el) setShowBar(el.getBoundingClientRect().bottom < 0 && !footerInView);
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
