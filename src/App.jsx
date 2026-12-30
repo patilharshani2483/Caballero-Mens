@@ -110,7 +110,7 @@ const AppRoutes = () => (
 
       <Route path="/login" element={<BareLayout><Login /></BareLayout>} />
       <Route path="/signup" element={<BareLayout><Signup /></BareLayout>} />
-      <Route path="/order-success" element={<BareLayout><OrderSuccess /></BareLayout>} />
+      <Route path="/order-success" element={main(<OrderSuccess />)} />
 
       {/* Admin (unchanged behaviour) */}
       <Route path="/admin-login" element={<AdminLogin />} />
